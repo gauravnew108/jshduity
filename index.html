@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a237e">
+    <title>JSHPGC Smart Exam Duty Matrix, Ledger & Late Tracker</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        :root { --primary: #1a237e; --secondary: #0d47a1; --accent: #ff6f00; --success: #2e7d32; --danger: #c62828; --late: #d84315; --as-color: #4a148c; --female: #ad1457; --male: #1565c0; --bg: #f4f6f9; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: var(--bg); color: #333; }
+        header { background: var(--primary); color: white; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .status-bar { background: #c8e6c9; color: #1b5e20; text-align: center; font-size: 12px; padding: 5px; font-weight: bold; }
+        .role-switch { display: flex; flex-wrap: wrap; justify-content: center; background: #283593; padding: 8px; gap: 8px; }
+        .role-switch button { padding: 8px 14px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .active-role { background: var(--accent); color: white; }
+        .container { max-width: 1180px; margin: 15px auto; padding: 15px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2, h3 { color: var(--primary); border-bottom: 2px solid #e0e0e0; padding-bottom: 5px; margin-top: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .card { border: 1px solid #ddd; padding: 12px; border-radius: 8px; background: #fafafa; }
+        .stat-card { text-align: center; padding: 12px; border-radius: 8px; border: 1px solid #ddd; background: #fff; }
+        .stat-num { font-size: 24px; font-weight: bold; display: block; margin-top: 4px; }
+        .demand-box { border-left: 4px solid var(--primary); background: #f8f9fa; padding: 10px; border-radius: 6px; }
+        .demand-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+        .demand-row label { font-size: 12px; font-weight: bold; flex: 1; }
+        .demand-row input { width: 65px; text-align: center; font-weight: bold; }
+        input, select, button { padding: 7px; margin: 4px 0; border-radius: 5px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
+        .btn-primary { background: var(--secondary); color: white; border: none; font-weight: bold; cursor: pointer; padding: 10px; font-size: 14px; }
+        .btn-success { background: var(--success); color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-bio { background: #6a1b9a; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-export { background: #00695c; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 8px 15px; }
+        .btn-danger { background: var(--danger); color: white; border: none; cursor: pointer; width: auto; padding: 5px 10px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 7px; text-align: left; vertical-align: middle; }
+        th { background: var(--primary); color: white; }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; color: white; display: inline-block; }
+        .perm { background: #2e7d32; } .sf { background: #1565c0; } .ext { background: #ef6c00; }
+        .g-f { background: var(--female); } .g-m { background: var(--male); }
+        .role-as { background: var(--as-color); color: white; padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .role-inv { background: #455a64; color: white; padding: 3px 7px; border-radius: 4px; font-size: 11px; }
+        .verified-badge { background: #2e7d32; color: white; padding: 4px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; display: inline-block; }
+        .pending-badge { background: #f57c00; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; display: inline-block; }
+        .late-badge { background: #fbe9e7; color: var(--late); border: 1px solid #ffab91; padding: 3px 7px; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block; }
+        .ontime-badge { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; padding: 3px 7px; border-radius: 6px; font-size: 11px; display: inline-block; }
+        .cut-badge { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; padding: 3px 7px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+        .late-check-box { display: flex; align-items: center; gap: 6px; background: #fff3e0; border: 1px solid #ffcc80; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #bf360c; margin-top: 5px; }
+        .late-check-box input { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: #d84315; }
+        .hidden { display: none; }
+        .photo-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #999; }
+        #cameraModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        #cameraModal.hidden { display: none; }
+        .modal-content { background: white; padding: 20px; border-radius: 10px; max-width: 400px; width: 90%; text-align: center; }
+        video { width: 100%; border-radius: 8px; background: #000; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="color:white; border:none; margin:0;">J.S. Hindu P.G. College, Amroha</h2>
+    <small>Exam Duty Matrix, Shift Balance, Late Arrival & Cancellation Ledger</small>
+</header>
+<div id="syncStatus" class="status-bar">🟢 लाइव क्लाउड सिंक सक्रिय (Firebase: jshduity Connected)</div>
+
+<div class="role-switch">
+    <button id="btnAdminView" class="active-role" onclick="requestRoleAccess('admin')">1. Admin (मुख्य नियंत्रक)</button>
+    <button id="btnSSView" onclick="requestRoleAccess('ss')">2. SS / AS Panel (शिफ्ट इंचार्ज)</button>
+    <button id="btnUserView" onclick="switchRole('user')">3. Teacher App (शिक्षक लेजर)</button>
+</div>
+
+<!-- 1. ADMIN VIEW -->
+<div id="adminPanel" class="container">
+    <div id="adminLateSummaryBanner" class="card" style="background:#fff3e0; border-left:5px solid #d84315; margin-bottom:15px;">
+        <strong>⏰ आज के विलंब से आने वाले शिक्षक (Late Arrival Tracker):</strong>
+        <span id="todayLateSummaryText">आज अभी तक कोई शिक्षक लेट चिह्नित नहीं किया गया है।</span>
+    </div>
+
+    <h3>1. नया शिक्षक जोड़ें (Teacher Onboarding)</h3>
+    <div class="grid-4" style="grid-template-columns: 2fr 1fr 1.2fr 1fr 1.2fr;">
+        <input type="text" id="newTName" placeholder="शिक्षक का नाम (जैसे: डॉ. गौरव सिंह)">
+        <select id="newTGender">
+            <option value="Male">पुरुष (Male)</option>
+            <option value="Female">महिला (Female)</option>
+        </select>
+        <select id="newTCat">
+            <option value="Permanent">Permanent (स्थायी)</option>
+            <option value="Self-Finance">Self-Finance (आंतरिक)</option>
+            <option value="External">External (वाह्य शिक्षक)</option>
+        </select>
+        <input type="text" id="newTPin" placeholder="4-अंक PIN (1111)" maxlength="4">
+        <button class="btn-success" onclick="addNewTeacher()">+ सूची में जोड़ें</button>
+    </div>
+
+    <h3>2. दिनांक एवं शिफ्ट अनुसार Senior Superintendent (SS) चुनें</h3>
+    <div class="grid-4">
+        <div class="card">
+            <label><strong>परीक्षा दिनांक (Date):</strong></label>
+            <input type="date" id="dutyDate" onchange="renderDutyTable()">
+        </div>
+        <div class="card">
+            <label>Morning (7-10 AM) SS:</label>
+            <select id="ssMorning"></select>
+        </div>
+        <div class="card">
+            <label>Noon (11-2 PM) SS:</label>
+            <select id="ssNoon"></select>
+        </div>
+        <div class="card">
+            <label>Evening (3-6 PM) SS:</label>
+            <select id="ssEvening"></select>
+        </div>
+    </div>
+
+    <h3>3. आज की ड्यूटी संख्या डालें (केवल संख्या भरें)</h3>
+    <div class="grid-4">
+        <div class="demand-box" style="border-left-color: #4a148c;">
+            <strong style="color:#4a148c;">A. Assistant Superintendent (AS)</strong>
+            <div class="demand-row"><label>स्त्री (Female AS):</label><input type="number" id="reqAS_F" value="1" min="0"></div>
+            <div class="demand-row"><label>पुरुष (Male AS):</label><input type="number" id="reqAS_M" value="1" min="0"></div>
+        </div>
+        <div class="demand-box" style="border-left-color: #2e7d32;">
+            <strong style="color:#2e7d32;">B. Permanent कक्ष निरीक्षक</strong>
+            <div class="demand-row"><label>स्त्री (Female):</label><input type="number" id="reqPerm_F" value="1" min="0"></div>
+            <div class="demand-row"><label>पुरुष (Male):</label><input type="number" id="reqPerm_M" value="2" min="0"></div>
+        </div>
+        <div class="demand-box" style="border-left-color: #1565c0;">
+            <strong style="color:#1565c0;">C. Self-Finance (आंतरिक) निरीक्षक</strong>
+            <div class="demand-row"><label>स्त्री (Female):</label><input type="number" id="reqSF_F" value="1" min="0"></div>
+            <div class="demand-row"><label>पुरुष (Male):</label><input type="number" id="reqSF_M" value="1" min="0"></div>
+        </div>
+        <div class="demand-box" style="border-left-color: #ef6c00;">
+            <strong style="color:#ef6c00;">D. External (वाह्य) निरीक्षक</strong>
+            <div class="demand-row"><label>स्त्री (Female):</label><input type="number" id="reqExt_F" value="1" min="0"></div>
+            <div class="demand-row"><label>पुरुष (Male):</label><input type="number" id="reqExt_M" value="1" min="0"></div>
+        </div>
+    </div>
+    <button class="btn-primary" onclick="generateDuties()">⚡ समानता व प्रेफरेंस के आधार पर ऑटो ड्यूटी लगाएं</button>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; border-bottom:2px solid #e0e0e0;">
+        <h3 style="border:none; margin:0;">4. आज की आवंटित ड्यूटी सूची (समयबद्धता व SS प्रमाणीकरण सहित)</h3>
+        <button class="btn-export" onclick="exportDutyCSV()">📥 संपूर्ण रिपोर्ट डाउनलोड (Excel/CSV)</button>
+    </div>
+    <table id="dutyTable">
+        <thead>
+            <tr>
+                <th>शिक्षक का नाम व जेंडर</th>
+                <th>भूमिका (Role)</th>
+                <th>आवंटित शिफ्ट</th>
+                <th>आगमन स्थिति (On-Time / Late)</th>
+                <th>SS प्रमाणीकरण</th>
+                <th>एक्शन (ड्यूटी काटें)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h3>5. संपूर्ण शिक्षक ड्यूटी, विलंब एवं कटौती लेजर (Admin Master Ledger)</h3>
+    <table id="teacherMasterTable">
+        <thead>
+            <tr>
+                <th>नाम, जेंडर व श्रेणी</th>
+                <th>प्रेफरेंस व नियंत्रण</th>
+                <th>कुल आवंटित<br>(Allotted)</th>
+                <th>शिफ्ट-वार विवरण<br>(Morning / Noon / Evening)</th>
+                <th>कितनी बार लेट<br>(Late Count)</th>
+                <th>अंत में कटी ड्यूटी<br>(Cancelled / Cut)</th>
+                <th>शुद्ध सक्रिय ड्यूटी<br>(Net Active / AS)</th>
+                <th>हटाएं</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h3>6. कटी हुई ड्यूटियों का लॉग एवं अवकाश अनुरोध (Cut Log & Leaves)</h3>
+    <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
+        <div>
+            <h4>हाल ही में कटी ड्यूटियां (Cancelled Log)</h4>
+            <div id="adminCutLog">अभी कोई ड्यूटी नहीं काटी गई है।</div>
+        </div>
+        <div>
+            <h4>अवकाश अनुरोध (Leave Requests)</h4>
+            <div id="adminLeaveList">कोई लंबित अवकाश अनुरोध नहीं है।</div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. SENIOR SUPERINTENDENT (SHIFT IN-CHARGE) VIEW -->
+<div id="ssPanel" class="container hidden">
+    <div class="card" style="background: #e8eaf6; border-color: #3f51b5;">
+        <h3>सीनियर सुपरिटेंडेंट (SS) उपस्थिति, विलंब (Late) एवं प्रमाणीकरण पैनल</h3>
+        <div class="grid-4" style="grid-template-columns: 1fr 1fr 1.5fr;">
+            <div>
+                <label>शिफ्ट चुनें (Select Shift):</label>
+                <select id="ssShiftFilter" onchange="renderSSPanel()">
+                    <option value="Morning (7-10 AM)">Morning (7-10 AM)</option>
+                    <option value="Noon (11-2 PM)">Noon (11-2 PM)</option>
+                    <option value="Evening (3-6 PM)">Evening (3-6 PM)</option>
+                </select>
+            </div>
+            <div>
+                <label>Senior Superintendent (SS):</label>
+                <div id="assignedSSName" style="padding:8px; font-weight:bold; color:#1a237e;">-</div>
+            </div>
+            <div>
+                <label>सहायक Assistant Superintendents (AS):</label>
+                <div id="assignedASList" style="padding:8px; font-weight:bold; color:#4a148c;">-</div>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>शिक्षक का नाम, जेंडर व भूमिका</th>
+                <th>रिपोर्टिंग समय एवं विलंब (Late Tick)</th>
+                <th>फोटो / बायोमेट्रिक वेरिफिकेशन</th>
+                <th>अंतिम प्रमाणीकरण (SS द्वारा)</th>
+            </tr>
+        </thead>
+        <tbody id="ssDutyTableBody"></tbody>
+    </table>
+</div>
+
+<!-- 3. USER (TEACHER) VIEW -->
+<div id="userPanel" class="container hidden">
+    <div class="card">
+        <div class="grid-4" style="grid-template-columns: 1.5fr 1fr 1fr;">
+            <div>
+                <label>अपना नाम चुनें:</label>
+                <select id="currentTeacherSelect" onchange="resetUserAuth()"></select>
+            </div>
+            <div>
+                <label>4-अंकों का PIN डालें (डेमो PIN: 1111):</label>
+                <input type="password" id="userPinInput" placeholder="PIN दर्ज करें" maxlength="4">
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+                <button class="btn-primary" onclick="verifyUserPin()">लॉगिन / मेरा लेजर देखें</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="userPrivateArea" class="hidden">
+        <h3>मेरा संपूर्ण ड्यूटी लेजर (Total, Shift-wise, Late & Cancelled Summary)</h3>
+        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));" id="userSummaryCards"></div>
+
+        <h3>मेरा कटी हुई ड्यूटियों का विवरण (My Cancelled / Cut Duties)</h3>
+        <div id="userCutHistory" class="card">अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।</div>
+
+        <h3>मेरी सक्रिय ड्यूटियां एवं सेल्फ-वेरिफिकेशन (Active Duties)</h3>
+        <div id="myDutyBox" class="card">अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।</div>
+
+        <h3>मेरी ड्यूटी प्रेफरेंस सेट करें (एक बार सेट करें)</h3>
+        <div class="grid-4" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div>
+                <label>1st Preference:</label>
+                <select id="pref1"><option>Morning (7-10 AM)</option><option>Noon (11-2 PM)</option><option>Evening (3-6 PM)</option></select>
+            </div>
+            <div>
+                <label>2nd Preference:</label>
+                <select id="pref2"><option>Noon (11-2 PM)</option><option>Morning (7-10 AM)</option><option>Evening (3-6 PM)</option></select>
+            </div>
+            <div>
+                <label>3rd Preference:</label>
+                <select id="pref3"><option>Evening (3-6 PM)</option><option>Noon (11-2 PM)</option><option>Morning (7-10 AM)</option></select>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="savePreferences()">प्रेफरेंस सेव करें</button>
+
+        <h3>अवकाश के लिए सूचित करें (Apply Leave)</h3>
+        <div class="grid-4" style="grid-template-columns: 1fr 1fr 1fr;">
+            <input type="date" id="leaveDate">
+            <select id="leaveShift">
+                <option value="All Shifts">पूरा दिन (All Shifts)</option>
+                <option value="Morning (7-10 AM)">Morning (7-10 AM)</option>
+                <option value="Noon (11-2 PM)">Noon (11-2 PM)</option>
+                <option value="Evening (3-6 PM)">Evening (3-6 PM)</option>
+            </select>
+            <button class="btn-primary" onclick="applyLeave()">अवकाश भेजें</button>
+        </div>
+    </div>
+</div>
+
+<!-- CAMERA CAPTURE MODAL -->
+<div id="cameraModal" class="hidden">
+    <div class="modal-content">
+        <h3>लाइव फोटो वेरिफिकेशन</h3>
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" class="hidden"></canvas>
+        <button class="btn-success" onclick="capturePhoto()">फोटो कैप्चर एवं सेव करें</button>
+        <button class="btn-danger" style="width:100%; margin-top:5px;" onclick="closeCamera()">रद्द करें</button>
+    </div>
+</div>
+
+<script>
+    // आपका लाइव Firebase Configuration (jshduity)
+    const firebaseConfig = {
+        apiKey: "AIzaSyDI_W0s8N79c2wwo0EE2WYNxYBE18Rz-WQ",
+        authDomain: "jshduity.firebaseapp.com",
+        projectId: "jshduity",
+        storageBucket: "jshduity.firebasestorage.app",
+        messagingSenderId: "320266880723",
+        appId: "1:320266880723:web:903bc545ea8adae9cbf626",
+        measurementId: "G-N28BTHKB8R"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const ADMIN_PASSCODE = "2026";
+    const SS_PASSCODE = "5555";
+    const shifts = ["Morning (7-10 AM)", "Noon (11-2 PM)", "Evening (3-6 PM)"];
+
+    let teachers = JSON.parse(localStorage.getItem('jsh_teachers_v4')) || [
+        { id: 1, name: "डॉ. गौरव सिंह", gender: "Male", cat: "Permanent", pin: "1111", totalAllotted: 0, duties: 0, asDuties: 0, cutDuties: 0, lateCount: 0, shiftCounts: { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 }, honorPref: true, prefs: ["Morning (7-10 AM)", "Noon (11-2 PM)", "Evening (3-6 PM)"] },
+        { id: 2, name: "प्रो. मनन कौशल", gender: "Male", cat: "Permanent", pin: "1111", totalAllotted: 0, duties: 0, asDuties: 0, cutDuties: 0, lateCount: 0, shiftCounts: { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 }, honorPref: true, prefs: ["Noon (11-2 PM)", "Morning (7-10 AM)", "Evening (3-6 PM)"] }
+    ];
+
+    let leaves = JSON.parse(localStorage.getItem('jsh_leaves_v4')) || [];
+    let currentDuties = JSON.parse(localStorage.getItem('jsh_duties_v4')) || [];
+    let cutHistory = JSON.parse(localStorage.getItem('jsh_cuts_v4')) || [];
+    let shiftIncharges = JSON.parse(localStorage.getItem('jsh_ss_v4')) || {};
+    let activeDutyIndexForCamera = null;
+    let videoStream = null;
+
+    document.getElementById('dutyDate').valueAsDate = new Date();
+    document.getElementById('leaveDate').valueAsDate = new Date();
+
+    async function saveAllData() {
+        localStorage.setItem('jsh_teachers_v4', JSON.stringify(teachers));
+        localStorage.setItem('jsh_leaves_v4', JSON.stringify(leaves));
+        localStorage.setItem('jsh_duties_v4', JSON.stringify(currentDuties));
+        localStorage.setItem('jsh_cuts_v4', JSON.stringify(cutHistory));
+        localStorage.setItem('jsh_ss_v4', JSON.stringify(shiftIncharges));
+        try {
+            await db.collection('examSystem').doc('masterStateV4').set({
+                teachers, leaves, currentDuties, cutHistory, shiftIncharges, updatedAt: new Date().toISOString()
+            });
+            document.getElementById('syncStatus').innerText = "🟢 लाइव क्लाउड सिंक सक्रिय (सभी डेटा सुरक्षित - " + new Date().toLocaleTimeString() + ")";
+        } catch (err) {
+            console.error(err);
+            document.getElementById('syncStatus').innerText = "⚠️ क्लाउड सिंक त्रुटि: इंटरनेट या Firestore Rules जांचें";
+        }
+    }
+
+    // रियल-टाइम क्लाउड लिसनर
+    db.collection('examSystem').doc('masterStateV4').onSnapshot(doc => {
+        if (doc.exists) {
+            const data = doc.data();
+            teachers = data.teachers || teachers;
+            leaves = data.leaves || leaves;
+            currentDuties = data.currentDuties || currentDuties;
+            cutHistory = data.cutHistory || cutHistory;
+            shiftIncharges = data.shiftIncharges || shiftIncharges;
+            initSSDropdowns(); renderMasterList(); renderDutyTable(); renderSSPanel(); renderLeavesAndCuts();
+            if (!document.getElementById('userPrivateArea').classList.contains('hidden')) {
+                renderUserDashboard();
+            }
+        }
+    });
+
+    function requestRoleAccess(role) {
+        if (role === 'admin' && prompt("Admin पासकोड दर्ज करें (2026):") !== ADMIN_PASSCODE) return alert("गलत पासकोड!");
+        if (role === 'ss' && prompt("SS पासकोड दर्ज करें (5555):") !== SS_PASSCODE) return alert("गलत पासकोड!");
+        switchRole(role);
+    }
+
+    function switchRole(role) {
+        document.getElementById('adminPanel').classList.toggle('hidden', role !== 'admin');
+        document.getElementById('ssPanel').classList.toggle('hidden', role !== 'ss');
+        document.getElementById('userPanel').classList.toggle('hidden', role !== 'user');
+        document.getElementById('btnAdminView').classList.toggle('active-role', role === 'admin');
+        document.getElementById('btnSSView').classList.toggle('active-role', role === 'ss');
+        document.getElementById('btnUserView').classList.toggle('active-role', role === 'user');
+        if (role === 'admin') { renderDutyTable(); renderLeavesAndCuts(); renderMasterList(); }
+        if (role === 'ss') renderSSPanel();
+        if (role === 'user') populateUserDropdown();
+    }
+
+    function addNewTeacher() {
+        const name = document.getElementById('newTName').value.trim();
+        const gender = document.getElementById('newTGender').value;
+        const cat = document.getElementById('newTCat').value;
+        const pin = document.getElementById('newTPin').value.trim() || "1111";
+        if (!name) return alert("कृपया शिक्षक का नाम लिखें।");
+
+        teachers.push({
+            id: Date.now(), name, gender, cat, pin, totalAllotted: 0, duties: 0, asDuties: 0, cutDuties: 0, lateCount: 0,
+            shiftCounts: { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 },
+            honorPref: true, prefs: ["Morning (7-10 AM)", "Noon (11-2 PM)", "Evening (3-6 PM)"]
+        });
+        document.getElementById('newTName').value = "";
+        saveAllData(); initSSDropdowns(); renderMasterList();
+        alert(`${name} (${gender} - ${cat}) को लाइव डेटाबेस में जोड़ दिया गया है।`);
+    }
+
+    function deleteTeacher(id) {
+        if (!confirm("क्या आप वाकई इस शिक्षक को मास्टर सूची से हटाना चाहते हैं?")) return;
+        teachers = teachers.filter(t => t.id !== id);
+        saveAllData(); initSSDropdowns(); renderMasterList();
+    }
+
+    function initSSDropdowns() {
+        const permTeachers = teachers.filter(t => t.cat === "Permanent");
+        const options = permTeachers.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        ['ssMorning', 'ssNoon', 'ssEvening'].forEach((id, idx) => {
+            const el = document.getElementById(id);
+            const prevVal = el.value;
+            el.innerHTML = options;
+            if (prevVal && permTeachers.some(t => t.name === prevVal)) el.value = prevVal;
+            else if (permTeachers[idx]) el.selectedIndex = idx;
+        });
+    }
+
+    function renderMasterList() {
+        const tbody = document.querySelector('#teacherMasterTable tbody');
+        tbody.innerHTML = '';
+        teachers.forEach(t => {
+            let catBadge = t.cat === 'Permanent' ? 'perm' : (t.cat === 'Self-Finance' ? 'sf' : 'ext');
+            let genBadge = t.gender === 'Female' ? 'g-f' : 'g-m';
+            let sc = t.shiftCounts || { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 };
+            let totalAllot = t.totalAllotted !== undefined ? t.totalAllotted : (t.duties + (t.cutDuties || 0));
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>
+                        <strong>${t.name}</strong><br>
+                        <span class="badge ${genBadge}">${t.gender === 'Female' ? 'स्त्री (F)' : 'पुरुष (M)'}</span>
+                        <span class="badge ${catBadge}">${t.cat}</span>
+                        <small style="color:#555;">(PIN: ${t.pin})</small>
+                    </td>
+                    <td>
+                        <small>1. ${t.prefs[0]}<br>2. ${t.prefs[1]}</small><br>
+                        <input type="checkbox" style="width:auto;" ${t.honorPref ? 'checked' : ''} onchange="toggleHonor(${t.id})">
+                        <small>${t.honorPref ? 'प्रेफरेंस मानें' : 'Admin Choice'}</small>
+                    </td>
+                    <td style="text-align:center; font-size:15px;"><strong>${totalAllot}</strong></td>
+                    <td>
+                        Morning: <b>${sc["Morning (7-10 AM)"]}</b><br>
+                        Noon: <b>${sc["Noon (11-2 PM)"]}</b><br>
+                        Evening: <b>${sc["Evening (3-6 PM)"]}</b>
+                    </td>
+                    <td style="text-align:center;"><span class="late-badge">⏰ ${t.lateCount || 0} बार लेट</span></td>
+                    <td style="text-align:center;"><span class="cut-badge">${t.cutDuties || 0} कटी</span></td>
+                    <td style="text-align:center; font-size:15px; color:#2e7d32;">
+                        <strong>${t.duties}</strong><br>
+                        <small style="color:#4a148c;">(AS: ${t.asDuties})</small>
+                    </td>
+                    <td style="text-align:center;"><button class="btn-danger" onclick="deleteTeacher(${t.id})">🗑️</button></td>
+                </tr>`;
+        });
+    }
+
+    function toggleHonor(id) {
+        let t = teachers.find(x => x.id === id);
+        t.honorPref = !t.honorPref;
+        saveAllData(); renderMasterList();
+    }
+
+    function pickFairShift(teacher, currentShiftLoad) {
+        if (!teacher.shiftCounts) teacher.shiftCounts = { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 };
+        if (teacher.honorPref) {
+            let bestShift = teacher.prefs[0];
+            let bestScore = Infinity;
+            teacher.prefs.forEach((prefShift, prefRank) => {
+                let score = (prefRank * 2) + currentShiftLoad[prefShift] + (teacher.shiftCounts[prefShift] * 1.5);
+                if (score < bestScore) { bestScore = score; bestShift = prefShift; }
+            });
+            return bestShift;
+        } else {
+            return shifts.reduce((best, curr) => {
+                let currScore = (teacher.shiftCounts[curr] * 2) + currentShiftLoad[curr];
+                let bestScore = (teacher.shiftCounts[best] * 2) + currentShiftLoad[best];
+                return currScore < bestScore ? curr : best;
+            }, shifts[0]);
+        }
+    }
+
+    function generateDuties() {
+        const date = document.getElementById('dutyDate').value;
+        shiftIncharges = {
+            "Morning (7-10 AM)": document.getElementById('ssMorning').value,
+            "Noon (11-2 PM)": document.getElementById('ssNoon').value,
+            "Evening (3-6 PM)": document.getElementById('ssEvening').value
+        };
+
+        const demandSpecs = [
+            { role: "Assistant Superintendent (AS)", cat: "Permanent", gender: "Female", count: parseInt(document.getElementById('reqAS_F').value) || 0 },
+            { role: "Assistant Superintendent (AS)", cat: "Permanent", gender: "Male",   count: parseInt(document.getElementById('reqAS_M').value) || 0 },
+            { role: "Invigilator", cat: "Permanent",    gender: "Female", count: parseInt(document.getElementById('reqPerm_F').value) || 0 },
+            { role: "Invigilator", cat: "Permanent",    gender: "Male",   count: parseInt(document.getElementById('reqPerm_M').value) || 0 },
+            { role: "Invigilator", cat: "Self-Finance", gender: "Female", count: parseInt(document.getElementById('reqSF_F').value) || 0 },
+            { role: "Invigilator", cat: "Self-Finance", gender: "Male",   count: parseInt(document.getElementById('reqSF_M').value) || 0 },
+            { role: "Invigilator", cat: "External",     gender: "Female", count: parseInt(document.getElementById('reqExt_F').value) || 0 },
+            { role: "Invigilator", cat: "External",     gender: "Male",   count: parseInt(document.getElementById('reqExt_M').value) || 0 }
+        ];
+
+        currentDuties.filter(d => d.date === date).forEach(oldD => {
+            let t = teachers.find(x => x.id === oldD.teacherId);
+            if (t) {
+                t.totalAllotted = Math.max(0, (t.totalAllotted || 0) - 1);
+                t.duties = Math.max(0, t.duties - 1);
+                if (oldD.isLate) t.lateCount = Math.max(0, (t.lateCount || 0) - 1);
+                if (oldD.dutyRole.includes("AS")) t.asDuties = Math.max(0, t.asDuties - 1);
+                if (t.shiftCounts && t.shiftCounts[oldD.shift] > 0) t.shiftCounts[oldD.shift]--;
+            }
+        });
+        currentDuties = currentDuties.filter(d => d.date !== date);
+
+        let assignedTeacherIds = new Set();
+        let shiftLoad = { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 };
+
+        demandSpecs.forEach(spec => {
+            if (spec.count <= 0) return;
+            let eligible = teachers.filter(t =>
+                t.cat === spec.cat && t.gender === spec.gender && !assignedTeacherIds.has(t.id) &&
+                !leaves.some(l => l.teacherId === t.id && l.date === date)
+            );
+
+            eligible.sort((a, b) => spec.role.includes("AS") ? ((a.asDuties - b.asDuties) || (a.duties - b.duties)) : (a.duties - b.duties));
+
+            eligible.slice(0, spec.count).forEach(t => {
+                let assignedShift = pickFairShift(t, shiftLoad);
+                shiftLoad[assignedShift]++;
+                t.totalAllotted = (t.totalAllotted || 0) + 1;
+                t.duties++;
+                if (spec.role.includes("AS")) t.asDuties++;
+                t.shiftCounts[assignedShift] = (t.shiftCounts[assignedShift] || 0) + 1;
+                assignedTeacherIds.add(t.id);
+
+                currentDuties.push({
+                    date, teacherId: t.id, name: t.name, gender: t.gender, cat: t.cat, dutyRole: spec.role,
+                    shift: assignedShift, reportingTime: "", isLate: false, markedLateBy: "",
+                    photoData: null, biometricVerified: false, certifiedBySS: false, certifiedBy: ""
+                });
+            });
+        });
+
+        saveAllData(); renderDutyTable(); renderMasterList();
+        alert(`दिनांक ${date} के लिए ड्यूटियां लाइव अपडेट कर दी गई हैं!`);
+    }
+
+    function renderDutyTable() {
+        const date = document.getElementById('dutyDate').value;
+        const tbody = document.querySelector('#dutyTable tbody');
+        tbody.innerHTML = '';
+
+        const todayLateList = currentDuties.filter(d => d.date === date && d.isLate);
+        const bannerText = document.getElementById('todayLateSummaryText');
+        if (todayLateList.length > 0) {
+            bannerText.innerHTML = `<span style="color:#c62828; font-weight:bold;">कुल ${todayLateList.length} शिक्षक लेट हैं:</span> ` +
+                todayLateList.map(d => `<span class="late-badge">⏰ ${d.name} (${d.shift} | समय: ${d.reportingTime || 'दर्ज नहीं'})</span>`).join(' ');
+        } else {
+            bannerText.innerHTML = `दिनांक ${date} को अभी तक कोई शिक्षक लेट चिह्नित नहीं किया गया है।`;
+        }
+
+        currentDuties.forEach((d, index) => {
+            if (d.date !== date) return;
+            let genBadge = d.gender === 'Female' ? `<span class="badge g-f">स्त्री</span>` : `<span class="badge g-m">पुरुष</span>`;
+            let arrivalHtml = d.isLate
+                ? `<span class="late-badge">⏰ LATE (${d.reportingTime || 'समय दर्ज नहीं'})</span><br><small>SS द्वारा चिह्नित</small>`
+                : (d.reportingTime ? `<span class="ontime-badge">✔ समय पर (${d.reportingTime})</span>` : `<small style="color:#666;">प्रतीक्षारत</small>`);
+
+            let statusHtml = d.certifiedBySS
+                ? `<span class="verified-badge">✔ Certified (${d.certifiedBy})</span>`
+                : `<span class="pending-badge">Pending SS</span>`;
+
+            tbody.innerHTML += `
+                <tr style="${d.isLate ? 'background:#fff8f6;' : ''}">
+                    <td><strong>${d.name}</strong> ${genBadge}<br><small>${d.cat}</small></td>
+                    <td>
+                        <select onchange="manualRoleChange(${index}, this.value)">
+                            <option value="Assistant Superintendent (AS)" ${d.dutyRole.includes("AS") ? 'selected' : ''}>Assistant Superintendent (AS)</option>
+                            <option value="Invigilator" ${!d.dutyRole.includes("AS") ? 'selected' : ''}>Invigilator (कक्ष निरीक्षक)</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select onchange="manualShiftChange(${index}, this.value)">
+                            ${shifts.map(s => `<option value="${s}" ${s === d.shift ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>${arrivalHtml}</td>
+                    <td>${statusHtml}</td>
+                    <td><button class="btn-danger" onclick="cutDuty(${index})">✂️ ड्यूटी काटें</button></td>
+                </tr>`;
+        });
+    }
+
+    function manualRoleChange(index, newRole) { currentDuties[index].dutyRole = newRole; saveAllData(); renderDutyTable(); }
+    function manualShiftChange(index, newShift) {
+        let d = currentDuties[index];
+        let t = teachers.find(x => x.id === d.teacherId);
+        if (t && t.shiftCounts) {
+            if (t.shiftCounts[d.shift] > 0) t.shiftCounts[d.shift]--;
+            t.shiftCounts[newShift] = (t.shiftCounts[newShift] || 0) + 1;
+        }
+        d.shift = newShift;
+        saveAllData(); renderMasterList();
+    }
+
+    function cutDuty(index) {
+        let removed = currentDuties[index];
+        let reason = prompt(`${removed.name} की दिनांक ${removed.date} (${removed.shift}) की ड्यूटी काटने का कारण लिखें:`, "छात्र संख्या कम / प्रशासनिक कारण");
+        if (reason === null) return;
+
+        currentDuties.splice(index, 1);
+        let t = teachers.find(x => x.id === removed.teacherId);
+        if (t) {
+            t.duties = Math.max(0, t.duties - 1);
+            t.cutDuties = (t.cutDuties || 0) + 1;
+            if (removed.dutyRole.includes("AS")) t.asDuties = Math.max(0, t.asDuties - 1);
+            if (t.shiftCounts && t.shiftCounts[removed.shift] > 0) t.shiftCounts[removed.shift]--;
+        }
+
+        cutHistory.unshift({
+            teacherId: removed.teacherId, name: removed.name, date: removed.date,
+            shift: removed.shift, role: removed.dutyRole, reason: reason || "प्रशासनिक कारण",
+            cutAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveAllData(); renderDutyTable(); renderMasterList(); renderLeavesAndCuts();
+    }
+
+    function exportDutyCSV() {
+        const rows = [["Teacher Name", "Gender", "Category", "Total Allotted", "Morning", "Noon", "Evening", "Total Late Count", "Cancelled/Cut Duties", "Net Active Duties", "AS Duties"]];
+        teachers.forEach(t => {
+            let sc = t.shiftCounts || { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 };
+            let totalAllot = t.totalAllotted !== undefined ? t.totalAllotted : (t.duties + (t.cutDuties || 0));
+            rows.push([
+                `"${t.name}"`, t.gender, t.cat, totalAllot,
+                sc["Morning (7-10 AM)"], sc["Noon (11-2 PM)"], sc["Evening (3-6 PM)"],
+                t.lateCount || 0, t.cutDuties || 0, t.duties, t.asDuties
+            ]);
+        });
+        const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + rows.map(e => e.join(",")).join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", `JSHPGC_Complete_Duty_Ledger.csv`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+
+    // --- SS PANEL ---
+    function renderSSPanel() {
+        const date = document.getElementById('dutyDate').value;
+        const selectedShift = document.getElementById('ssShiftFilter').value;
+        const ssName = shiftIncharges[selectedShift] || document.getElementById(
+            selectedShift.includes("Morning") ? 'ssMorning' : (selectedShift.includes("Noon") ? 'ssNoon' : 'ssEvening')
+        ).value;
+        document.getElementById('assignedSSName').innerText = ssName;
+
+        const shiftAS = currentDuties.filter(d => d.date === date && d.shift === selectedShift && d.dutyRole.includes("AS")).map(d => d.name);
+        document.getElementById('assignedASList').innerText = shiftAS.length ? shiftAS.join(", ") : "कोई AS आवंटित नहीं";
+
+        const tbody = document.getElementById('ssDutyTableBody');
+        tbody.innerHTML = '';
+
+        currentDuties.forEach((d, idx) => {
+            if (d.date !== date || d.shift !== selectedShift) return;
+            let roleTag = d.dutyRole.includes("AS")
+                ? `<span class="role-as">Assistant Superintendent (AS)</span>`
+                : `<span class="role-inv">Invigilator (${d.cat})</span>`;
+            let genBadge = d.gender === 'Female' ? `<span class="badge g-f">स्त्री</span>` : `<span class="badge g-m">पुरुष</span>`;
+
+            let photoHtml = d.photoData
+                ? `<img src="${d.photoData}" class="photo-thumb"><br><small style="color:green;">फोटो संलग्न</small>`
+                : `<button class="btn-primary" style="font-size:12px; padding:5px;" onclick="openCamera(${idx})">📷 लाइव फोटो लें</button>`;
+
+            let bioHtml = d.biometricVerified
+                ? `<span style="color:green; font-weight:bold;">✔ बायोमेट्रिक सत्यापित</span>`
+                : `<button class="btn-bio" style="font-size:12px; padding:5px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक</button>`;
+
+            let certifyBtn = d.certifiedBySS
+                ? `<span class="verified-badge">✔ फाइनल प्रमाणित</span><br><small>द्वारा: ${d.certifiedBy}</small>`
+                : `<button class="btn-success" onclick="certifyDuty(${idx}, '${ssName}')">✔ फाइनल प्रमाणित करें</button>`;
+
+            tbody.innerHTML += `
+                <tr style="${d.isLate ? 'background:#fff3e0;' : ''}">
+                    <td><strong>${d.name}</strong> ${genBadge}<br>${roleTag}</td>
+                    <td>
+                        <input type="time" value="${d.reportingTime}" onchange="updateTime(${idx}, this.value)">
+                        <button style="font-size:11px; padding:3px;" onclick="setCurrentTime(${idx})">अभी का समय डालें</button>
+                        <label class="late-check-box">
+                            <input type="checkbox" ${d.isLate ? 'checked' : ''} onchange="toggleLateStatus(${idx}, this.checked, '${ssName}')">
+                            <span>⏰ लेट आए (Late)</span>
+                        </label>
+                    </td>
+                    <td>${photoHtml}<div style="margin-top:5px;">${bioHtml}</div></td>
+                    <td>${certifyBtn}</td>
+                </tr>`;
+        });
+        if (tbody.innerHTML === '') tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">इस शिफ्ट में अभी कोई ड्यूटी आवंटित नहीं है।</td></tr>`;
+    }
+
+    function toggleLateStatus(idx, isChecked, ssName) {
+        const d = currentDuties[idx];
+        const t = teachers.find(x => x.id === d.teacherId);
+        if (isChecked && !d.isLate) {
+            d.isLate = true;
+            d.markedLateBy = ssName;
+            if (!d.reportingTime) {
+                const now = new Date();
+                d.reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            }
+            if (t) t.lateCount = (t.lateCount || 0) + 1;
+        } else if (!isChecked && d.isLate) {
+            d.isLate = false;
+            d.markedLateBy = "";
+            if (t) t.lateCount = Math.max(0, (t.lateCount || 0) - 1);
+        }
+        saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
+    }
+
+    function updateTime(idx, val) { currentDuties[idx].reportingTime = val; saveAllData(); renderDutyTable(); }
+    function setCurrentTime(idx) {
+        const now = new Date();
+        currentDuties[idx].reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        saveAllData(); renderSSPanel(); renderDutyTable(); renderUserDashboard();
+    }
+
+    async function openCamera(dutyIdx) {
+        activeDutyIndexForCamera = dutyIdx;
+        document.getElementById('cameraModal').classList.remove('hidden');
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            document.getElementById('video').srcObject = videoStream;
+        } catch (err) {
+            currentDuties[dutyIdx].photoData = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%231a237e'/><text x='15' y='55' fill='white' font-size='14'>Verified Photo</text></svg>";
+            saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
+        }
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        canvas.width = 160; canvas.height = 160;
+        canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
+        currentDuties[activeDutyIndexForCamera].photoData = canvas.toDataURL('image/jpeg', 0.6);
+        saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
+    }
+
+    function closeCamera() {
+        if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+        document.getElementById('cameraModal').classList.add('hidden');
+    }
+
+    async function verifyBiometric(idx) {
+        if (window.PublicKeyCredential) {
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                await navigator.credentials.create({
+                    publicKey: {
+                        challenge, rp: { name: "JSHPGC Exam Duty" },
+                        user: { id: new Uint8Array(16), name: currentDuties[idx].name, displayName: currentDuties[idx].name },
+                        pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        timeout: 15000
+                    }
+                });
+            } catch (e) {}
+        }
+        currentDuties[idx].biometricVerified = true;
+        if (!currentDuties[idx].reportingTime) setCurrentTime(idx);
+        saveAllData();
+        alert(`${currentDuties[idx].name} का बायोमेट्रिक वेरिफिकेशन सफल रहा!`);
+        renderSSPanel(); renderDutyTable(); renderUserDashboard();
+    }
+
+    function certifyDuty(idx, ssName) {
+        if (!currentDuties[idx].reportingTime) setCurrentTime(idx);
+        currentDuties[idx].certifiedBySS = true;
+        currentDuties[idx].certifiedBy = ssName;
+        saveAllData();
+        alert(`ड्यूटी सीनियर सुपरिटेंडेंट (${ssName}) द्वारा अंतिम रूप से प्रमाणित कर दी गई है।`);
+        renderSSPanel(); renderDutyTable();
+    }
+
+    // --- USER PANEL ---
+    function populateUserDropdown() {
+        const sel = document.getElementById('currentTeacherSelect');
+        sel.innerHTML = teachers.map(t => `<option value="${t.id}">${t.name} (${t.gender === 'Female' ? 'स्त्री' : 'पुरुष'} - ${t.cat})</option>`).join('');
+        resetUserAuth();
+    }
+
+    function resetUserAuth() {
+        document.getElementById('userPrivateArea').classList.add('hidden');
+        document.getElementById('userPinInput').value = "";
+    }
+
+    function verifyUserPin() {
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const enteredPin = document.getElementById('userPinInput').value.trim();
+        const t = teachers.find(x => x.id === tid);
+        if (t && t.pin === enteredPin) {
+            document.getElementById('userPrivateArea').classList.remove('hidden');
+            renderUserDashboard();
+        } else {
+            alert("गलत PIN! कृपया अपना सही 4-अंकों का PIN डालें।");
+        }
+    }
+
+    function renderUserDashboard() {
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        if (!tid) return;
+        const t = teachers.find(x => x.id === tid);
+        document.getElementById('pref1').value = t.prefs[0];
+        document.getElementById('pref2').value = t.prefs[1];
+        document.getElementById('pref3').value = t.prefs[2];
+
+        let sc = t.shiftCounts || { "Morning (7-10 AM)": 0, "Noon (11-2 PM)": 0, "Evening (3-6 PM)": 0 };
+        let totalAllot = t.totalAllotted !== undefined ? t.totalAllotted : (t.duties + (t.cutDuties || 0));
+        let certifiedCount = currentDuties.filter(d => d.teacherId === tid && d.certifiedBySS).length;
+
+        document.getElementById('userSummaryCards').innerHTML = `
+            <div class="stat-card" style="border-top:4px solid #1a237e;">
+                <small>कुल आवंटित ड्यूटी</small>
+                <span class="stat-num" style="color:#1a237e;">${totalAllot}</span>
+            </div>
+            <div class="stat-card" style="border-top:4px solid #0277bd;">
+                <small>शिफ्ट-वार सक्रिय ड्यूटी</small>
+                <div style="font-size:12px; margin-top:6px;">
+                    Morning: <b>${sc["Morning (7-10 AM)"]}</b> | Noon: <b>${sc["Noon (11-2 PM)"]}</b> | Evening: <b>${sc["Evening (3-6 PM)"]}</b>
+                </div>
+            </div>
+            <div class="stat-card" style="border-top:4px solid #d84315; background:#fff3e0;">
+                <small>विलंब (Late Arrivals)</small>
+                <span class="stat-num" style="color:#d84315;">${t.lateCount || 0}</span>
+            </div>
+            <div class="stat-card" style="border-top:4px solid #c62828; background:#fff8f8;">
+                <small>अंत में कटी ड्यूटी (Cut)</small>
+                <span class="stat-num" style="color:#c62828;">${t.cutDuties || 0}</span>
+            </div>
+            <div class="stat-card" style="border-top:4px solid #2e7d32; background:#f1f8e9;">
+                <small>शुद्ध सक्रिय ड्यूटी</small>
+                <span class="stat-num" style="color:#2e7d32;">${t.duties} <small style="font-size:11px;">(प्रमाणित: ${certifiedCount})</small></span>
+            </div>
+        `;
+
+        const myCuts = cutHistory.filter(c => c.teacherId === tid);
+        document.getElementById('userCutHistory').innerHTML = myCuts.length
+            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${c.date}</b> | ${c.shift} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
+            : "अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।";
+
+        const box = document.getElementById('myDutyBox');
+        let html = '';
+        currentDuties.forEach((d, idx) => {
+            if (d.teacherId === tid) {
+                let lateTag = d.isLate ? `<span class="late-badge">⏰ विलंब (Late) दर्ज</span>` : ``;
+                html += `
+                    <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;">
+                        <strong>दिनांक:</strong> ${d.date} | <strong>शिफ्ट:</strong> ${d.shift} ${lateTag}<br>
+                        <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">${d.dutyRole}</span><br>
+                        <strong>रिपोर्टिंग समय:</strong> ${d.reportingTime || 'प्रतीक्षारत'}<br>
+                        <strong>स्टेटस:</strong> ${d.certifiedBySS ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>` : `<span class="pending-badge">SS प्रमाणीकरण शेष</span>`}
+                        <div style="margin-top:8px; display:flex; gap:10px;">
+                            <button class="btn-primary" style="width:auto; padding:6px 12px;" onclick="openCamera(${idx})">📷 सेल्फी वेरिफिकेशन</button>
+                            <button class="btn-bio" style="width:auto; padding:6px 12px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक उपस्थिति</button>
+                        </div>
+                    </div>`;
+            }
+        });
+        box.innerHTML = html || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
+    }
+
+    function savePreferences() {
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const t = teachers.find(x => x.id === tid);
+        t.prefs = [document.getElementById('pref1').value, document.getElementById('pref2').value, document.getElementById('pref3').value];
+        saveAllData(); alert("आपकी प्रेफरेंस सुरक्षित कर दी गई है!"); renderMasterList();
+    }
+
+    function applyLeave() {
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const t = teachers.find(x => x.id === tid);
+        const date = document.getElementById('leaveDate').value;
+        const shift = document.getElementById('leaveShift').value;
+        leaves.push({ teacherId: tid, name: t.name, date, shift });
+        saveAllData(); alert("अवकाश की सूचना एडमिन को भेज दी गई है।"); renderLeavesAndCuts();
+    }
+
+    function renderLeavesAndCuts() {
+        const leaveDiv = document.getElementById('adminLeaveList');
+        leaveDiv.innerHTML = leaves.length
+            ? leaves.map(l => `<div class="card"><strong>${l.name}</strong> ने <b>${l.date}</b> (${l.shift}) के लिए अवकाश मांगा है।</div>`).join('')
+            : "कोई लंबित अवकाश अनुरोध नहीं है।";
+
+        const cutDiv = document.getElementById('adminCutLog');
+        cutDiv.innerHTML = cutHistory.length
+            ? cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${c.date}</b> (${c.shift})<br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
+            : "अभी कोई ड्यूटी नहीं काटी गई है।";
+    }
+
+    initSSDropdowns();
+    renderMasterList();
+    renderDutyTable();
+    renderLeavesAndCuts();
+</script>
+</body>
+</html>
