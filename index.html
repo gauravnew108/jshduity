@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a237e">
-    <title>JSHPGC Smart Exam Duty Matrix, Cohort Grouping, PDF/JPEG & WhatsApp Share</title>
+    <title>JSHPGC Smart Exam Duty Matrix, Cohort & Separation Rules, PDF/JPEG & WhatsApp Share</title>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -28,17 +28,17 @@
         .demand-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
         .demand-row label { font-size: 12px; font-weight: bold; flex: 1; }
         .demand-row input { width: 65px; text-align: center; font-weight: bold; }
-        input, select, button { padding: 7px; margin: 4px 0; border-radius: 5px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
+        input, select, button, textarea { padding: 7px; margin: 4px 0; border-radius: 5px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; font-family: inherit; }
         .btn-primary { background: var(--secondary); color: white; border: none; font-weight: bold; cursor: pointer; padding: 10px; font-size: 14px; }
         .btn-success { background: var(--success); color: white; border: none; font-weight: bold; cursor: pointer; }
         .btn-bio { background: #6a1b9a; color: white; border: none; font-weight: bold; cursor: pointer; }
         .btn-swap { background: #00838f; color: white; border: none; font-weight: bold; cursor: pointer; }
         .btn-group { background: var(--group); color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-sep { background: #b71c1c; color: white; border: none; font-weight: bold; cursor: pointer; }
         .btn-warn { background: #ef6c00; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 4px 8px; font-size: 11px; }
         .btn-export { background: #00695c; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 8px 15px; }
         .btn-danger { background: var(--danger); color: white; border: none; cursor: pointer; width: auto; padding: 5px 10px; font-size: 12px; }
 
-        /* PDF / JPEG / WhatsApp आइकॉन बार */
         .share-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #ede7f6; padding: 10px 12px; border-radius: 8px; border-left: 5px solid #4a148c; margin-top: 12px; }
         .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.15); transition: transform 0.1s; }
         .icon-btn:active { transform: scale(0.97); }
@@ -54,6 +54,7 @@
         .perm { background: #2e7d32; } .sf { background: #1565c0; } .ext { background: #ef6c00; }
         .g-f { background: var(--female); } .g-m { background: var(--male); }
         .group-badge { background: var(--group); color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 2px; }
+        .sep-badge { background: #b71c1c; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 2px; }
         .role-as { background: var(--as-color); color: white; padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; }
         .role-inv { background: #455a64; color: white; padding: 3px 7px; border-radius: 4px; font-size: 11px; }
         .verified-badge { background: #2e7d32; color: white; padding: 4px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; display: inline-block; }
@@ -63,25 +64,28 @@
         .ontime-badge { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; padding: 3px 7px; border-radius: 6px; font-weight: bold; font-size: 11px; display: inline-block; }
         .cut-badge { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; padding: 3px 7px; border-radius: 6px; font-weight: bold; font-size: 12px; }
         .swap-card { background: #e0f7fa; border-left: 4px solid #00838f; padding: 10px; border-radius: 6px; margin-bottom: 8px; }
+        .app-ready-box { background: #fffde7; border: 2px solid #fbc02d; border-radius: 8px; padding: 12px; margin-top: 12px; }
         .member-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto; padding: 8px; background: #fff; border: 1px solid #ccc; border-radius: 6px; }
         .member-chip { display: inline-flex; align-items: center; gap: 5px; background: #e0f2f1; border: 1px solid #80cbc4; padding: 4px 8px; border-radius: 15px; font-size: 12px; cursor: pointer; }
-        .member-chip input { width: auto; margin: 0; }
+        .sep-chip { display: inline-flex; align-items: center; gap: 5px; background: #ffebee; border: 1px solid #ef9a9a; padding: 4px 8px; border-radius: 15px; font-size: 12px; cursor: pointer; }
+        .member-chip input, .sep-chip input { width: auto; margin: 0; }
         .hidden { display: none; }
         .photo-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #999; }
         #cameraModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         #cameraModal.hidden { display: none; }
         .modal-content { background: white; padding: 20px; border-radius: 10px; max-width: 400px; width: 90%; text-align: center; }
         video { width: 100%; border-radius: 8px; background: #000; }
+        .date-preview { font-size: 12px; color: #1a237e; font-weight: bold; display: block; margin-top: 2px; }
 
-        /* ऑफ-स्क्रीन रेंडर स्लिप (PDF व JPEG जनरेशन हेतु) */
         #printableSlipContainer { position: fixed; left: -9999px; top: 0; width: 780px; background: #ffffff; color: #111; padding: 28px; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; border: 3px solid #1a237e; }
+        #printableAppContainer { position: fixed; left: -9999px; top: 0; width: 760px; background: #ffffff; color: #111; padding: 42px 48px; box-sizing: border-box; font-family: 'Segoe UI', 'Mangal', Arial, sans-serif; border: 2px solid #1a237e; line-height: 1.75; }
     </style>
 </head>
 <body>
 
 <header>
     <h2 style="color:white; border:none; margin:0;">J.S. Hindu P.G. College, Amroha</h2>
-    <small>Exam Duty Matrix, Cohort Grouping, PDF/JPEG Export & WhatsApp Share</small>
+    <small>Exam Duty Matrix, Cohort & Separation Rules, Principal Application PDF/JPEG & WhatsApp Share</small>
 </header>
 <div id="syncStatus" class="status-bar">🟢 लाइव क्लाउड सिंक सक्रिय (Firebase: jshduity Connected)</div>
 <div id="liveTimingDisplay" class="timing-banner">शिफ्ट समय: Morning (07:00 AM - 10:00 AM) | Noon (11:00 AM - 02:00 PM) | Evening (03:00 PM - 06:00 PM)</div>
@@ -89,7 +93,7 @@
 <div class="role-switch">
     <button id="btnAdminView" class="active-role" onclick="requestRoleAccess('admin')">1. Admin (मुख्य नियंत्रक)</button>
     <button id="btnSSView" onclick="switchRole('ss')">2. SS Panel (शिफ्ट इंचार्ज लॉगिन)</button>
-    <button id="btnUserView" onclick="switchRole('user')">3. Teacher App (शिक्षक लेजर)</button>
+    <button id="btnUserView" onclick="switchRole('user')">3. Teacher App (शिक्षक / SS / AS लेजर)</button>
 </div>
 
 <!-- 1. ADMIN VIEW -->
@@ -145,10 +149,10 @@
         <button class="btn-success" onclick="addNewTeacher()">+ सूची में जोड़ें</button>
     </div>
 
-    <h3>🤝 पसंदीदा ग्रुप / टीम बनाएं (Preferred Teacher, SS & AS Cohort Groups)</h3>
+    <h3>🤝 पसंदीदा ग्रुप / टीम बनाएं (Preferred Teacher, SS & AS Cohort Groups — साथ रखने हेतु)</h3>
     <div class="card" style="background:#e0f2f1; border-left:5px solid #00695c;">
         <p style="font-size:13px; margin-top:0; color:#004d40;">
-            <strong>नियम:</strong> जिन शिक्षकों, SS और AS को आप एक ग्रुप में जोड़ेंगे, सिस्टम ऑटो-ड्यूटी लगाते समय उन्हें <b>एक ही शिफ्ट में साथ रखने</b> की प्राथमिकता देगा। यदि पूरे ग्रुप को एक साथ रखने के लिए किसी सामान्य नियम (जैसे प्रेफरेंस, ड्यूटी बैलेंस या कोटा संख्या) में थोड़ी छूट देनी पड़े, तो सिस्टम <b>पहले आपसे पूर्व अनुमति (Permission)</b> मांगेगा।
+            <strong>नियम:</strong> जिन शिक्षकों, SS और AS को आप एक ग्रुप में जोड़ेंगे, सिस्टम ऑटो-ड्यूटी लगाते समय उन्हें <b>एक ही शिफ्ट में साथ रखने</b> की प्राथमिकता देगा।
         </p>
         <div class="grid-4" style="grid-template-columns: 1.2fr 2.2fr 0.9fr;">
             <div>
@@ -173,12 +177,39 @@
         <div id="savedGroupsList" style="margin-top:10px;"></div>
     </div>
 
+    <h3>🚫 पृथक ड्यूटी नियम (Separation Rules — किन AS व कक्ष निरीक्षकों की एक साथ ड्यूटी न लगे)</h3>
+    <div class="card" style="background:#ffebee; border-left:5px solid #b71c1c;">
+        <p style="font-size:13px; margin-top:0; color:#7f0000;">
+            <strong>नियम:</strong> यहाँ आप निर्धारित कर सकते हैं कि <b>किन AS (Assistant Superintendents)</b> की एक ही शिफ्ट में साथ ड्यूटी न लगे, तथा <b>किन कक्ष निरीक्षकों (Invigilators)</b> की सामान्यतः एक ही शिफ्ट में साथ ड्यूटी न लगे। ऑटो-ड्यूटी सिस्टम इन्हें अलग-अलग शिफ्टों में रखेगा (और यदि अपरिहार्य हो तो पहले आपसे अनुमति मांगेगा)।
+        </p>
+        <div class="grid-4" style="grid-template-columns: 1.2fr 2.2fr 0.9fr;">
+            <div>
+                <label><strong>पृथक नियम का प्रकार चुनें:</strong></label>
+                <select id="sepRuleType" onchange="renderSeparationUI()">
+                    <option value="AS_Separate">1. AS पृथक नियम (इन AS की एक साथ ड्यूटी न लगे)</option>
+                    <option value="Inv_Separate">2. कक्ष निरीक्षक पृथक नियम (इन निरीक्षकों की सामान्यतः साथ ड्यूटी न लगे)</option>
+                </select>
+                <label style="margin-top:4px; display:block;"><strong>नियम का नाम / कारण (वैकल्पिक):</strong></label>
+                <input type="text" id="sepRuleLabel" placeholder="जैसे: एक ही विभाग / प्रशासनिक संतुलन">
+            </div>
+            <div>
+                <label><strong id="sepSelectorHeading">कम से कम 2 AS चुनें जिन्हें अलग-अलग शिफ्ट में रखना है:</strong></label>
+                <div id="sepMemberSelector" class="member-chip-grid"></div>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+                <button class="btn-sep" style="padding:12px;" onclick="createSeparationRule()">🚫 पृथक नियम सेव करें</button>
+            </div>
+        </div>
+        <div id="savedSeparationRulesList" style="margin-top:10px;"></div>
+    </div>
+
     <h3>2. दिनांक एवं शिफ्ट अनुसार Senior Superintendent (SS) व Assistant Superintendent (AS) चुनें</h3>
     <div class="grid-4">
         <div class="card">
             <label><strong>परीक्षा दिनांक (Date):</strong></label>
             <input type="date" id="dutyDate" onchange="onDutyDateChange()">
-            <small style="color:#555; display:block; margin-top:5px;">जिस शिफ्ट में जिस SS को चुनेंगे, केवल वही SS अपने PIN से लॉगिन करके उस शिफ्ट की उपस्थिति व ड्यूटी बदल सकेगा।</small>
+            <span id="dutyDateFormattedPreview" class="date-preview"></span>
+            <small style="color:#555; display:block; margin-top:4px;">जिस शिफ्ट में जिस SS को चुनेंगे, केवल वही SS अपने PIN से लॉगिन करके उस शिफ्ट की उपस्थिति व ड्यूटी बदल सकेगा।</small>
         </div>
         <div class="card">
             <label><strong>Morning Shift SS:</strong></label>
@@ -223,7 +254,7 @@
             <div class="demand-row"><label>पुरुष (Male):</label><input type="number" id="reqExt_M" value="1" min="0"></div>
         </div>
     </div>
-    <button class="btn-primary" onclick="generateDuties()">⚡ ग्रुप प्राथमिकता, समानता व प्रेफरेंस के आधार पर ऑटो ड्यूटी लगाएं</button>
+    <button class="btn-primary" onclick="generateDuties()">⚡ ग्रुप प्राथमिकता, पृथक नियम व प्रेफरेंस के आधार पर ऑटो ड्यूटी लगाएं</button>
 
     <div class="card" style="background:#e8f5e9; border-left:4px solid #2e7d32; margin-top:15px;">
         <strong>➕ आज की किसी भी शिफ्ट में तुरंत नया व्यक्ति जोड़ें (Admin Quick Add Duty):</strong>
@@ -247,7 +278,6 @@
         <button class="btn-export" onclick="exportDutyCSV()">📊 मास्टर लेजर CSV</button>
     </div>
 
-    <!-- PDF, JPEG एवं WhatsApp शेयर आइकॉन बार -->
     <div class="share-toolbar">
         <strong style="color:#4a148c; font-size:13px;">📤 शिफ्ट-वार ड्यूटी स्लिप डाउनलोड व WhatsApp पर भेजें:</strong>
         <select id="exportShiftFilter" style="width:auto; min-width:165px; font-weight:bold; background:#fff;" onchange="renderDutyTable()">
@@ -292,7 +322,7 @@
         <thead>
             <tr>
                 <th>नाम, जेंडर व श्रेणी</th>
-                <th>ग्रुप, पात्रता व प्रेफरेंस</th>
+                <th>ग्रुप, पृथक नियम, पात्रता व प्रेफरेंस</th>
                 <th>कुल आवंटित<br>(Allotted)</th>
                 <th>शिफ्ट-वार विवरण<br>(Morning/Noon/Evening)</th>
                 <th>लेट / अनुपस्थित<br>(Late / Absent)</th>
@@ -304,15 +334,15 @@
         <tbody></tbody>
     </table>
 
-    <h3>6. कटी हुई ड्यूटियों का लॉग एवं अवकाश अनुरोध (Cut Log & Leaves)</h3>
+    <h3>6. कटी हुई ड्यूटियों का लॉग एवं अवकाश / ड्यूटी हटवाने के अनुरोध (Cut Log & Requests)</h3>
     <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
         <div>
             <h4>हाल ही में कटी ड्यूटियां (Cancelled Log)</h4>
             <div id="adminCutLog">अभी कोई ड्यूटी नहीं काटी गई है।</div>
         </div>
         <div>
-            <h4>अवकाश अनुरोध (Leave Requests)</h4>
-            <div id="adminLeaveList">कोई लंबित अवकाश अनुरोध नहीं है।</div>
+            <h4>अवकाश एवं ड्यूटी हटवाने के अनुरोध (Leave & Removal Requests)</h4>
+            <div id="adminLeaveList">कोई लंबित अनुरोध नहीं है।</div>
         </div>
     </div>
 </div>
@@ -328,6 +358,7 @@
             <div>
                 <label>दिनांक (Date):</label>
                 <input type="date" id="ssLoginDate" onchange="resetSSAuth()">
+                <span id="ssDateFormattedPreview" class="date-preview"></span>
             </div>
             <div>
                 <label>अपनी शिफ्ट चुनें:</label>
@@ -355,7 +386,7 @@
         <div class="card" style="background:#f3e5f5; border-left:5px solid #4a148c; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
                 <strong>सक्रिय शिफ्ट इंचार्ज (SS):</strong> <span id="assignedSSName" style="color:#1a237e; font-size:16px;">-</span><br>
-                <strong>शिफ्ट:</strong> <span id="ssActiveShiftLabel" style="font-weight:bold;">-</span> (<span id="ssSelectedShiftTime">-</span>)<br>
+                <strong>दिनांक व शिफ्ट:</strong> <span id="ssActiveDateLabel" style="font-weight:bold; color:#1a237e;">-</span> | <span id="ssActiveShiftLabel" style="font-weight:bold;">-</span> (<span id="ssSelectedShiftTime">-</span>)<br>
                 <strong>सहायक AS:</strong> <span id="assignedASList" style="color:#4a148c; font-weight:bold;">-</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -396,12 +427,12 @@
     </div>
 </div>
 
-<!-- 3. USER (TEACHER / AS) VIEW -->
+<!-- 3. USER (TEACHER / SS / AS) VIEW -->
 <div id="userPanel" class="container hidden">
     <div class="card">
         <div class="grid-4" style="grid-template-columns: 1.5fr 1fr 1fr;">
             <div>
-                <label>अपना नाम चुनें:</label>
+                <label>अपना नाम चुनें (SS / AS / Invigilator):</label>
                 <select id="currentTeacherSelect" onchange="resetUserAuth()"></select>
             </div>
             <div>
@@ -417,6 +448,69 @@
     <div id="userPrivateArea" class="hidden">
         <h3>मेरा संपूर्ण ड्यूटी लेजर (Total, Shift-wise, Late, Absent & Cancelled Summary)</h3>
         <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));" id="userSummaryCards"></div>
+
+        <h3>📄 प्राचार्य महोदय को प्रार्थना-पत्र (लगी ड्यूटी हटवाने या अवकाश हेतु — PDF / JPEG / WhatsApp)</h3>
+        <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
+            <div class="card" style="background:#fff3e0; border-left:4px solid #ef6c00;">
+                <h4 style="margin-top:0; color:#e65100;">A. लगी हुई ड्यूटी हटवाने का अनुरोध (Duty Removal)</h4>
+                <label>अपनी लगी हुई ड्यूटी चुनें (SS / AS / Invigilator):</label>
+                <select id="removeDutySelect"></select>
+                <label>ड्यूटी हटवाने का स्पष्ट कारण लिखें:</label>
+                <input type="text" id="removeDutyReason" placeholder="जैसे: अपरिहार्य व्यक्तिगत कार्य / चिकित्सा कारण">
+                <button class="btn-primary" style="background:#e65100; margin-top:6px;" onclick="submitDutyRemovalRequest()">📝 अनुरोध दर्ज करें व प्राचार्य पत्र बनाएं</button>
+            </div>
+
+            <div class="card" style="background:#e8eaf6; border-left:4px solid #1a237e;">
+                <h4 style="margin-top:0; color:#1a237e;">B. अवकाश पर जाने का अनुरोध (Leave Application)</h4>
+                <div class="grid-4" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+                    <div>
+                        <label>दिनांक (Date):</label>
+                        <input type="date" id="leaveDate" onchange="updateDatePreviews()">
+                        <span id="leaveDateFormattedPreview" class="date-preview"></span>
+                    </div>
+                    <div>
+                        <label>शिफ्ट (Shift):</label>
+                        <select id="leaveShift">
+                            <option value="All Shifts">पूरा दिन (All Shifts)</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Noon">Noon</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                    </div>
+                </div>
+                <label>अवकाश का कारण लिखें:</label>
+                <input type="text" id="leaveReasonInput" placeholder="जैसे: पारिवारिक आवश्यक कार्य / अस्वस्थता">
+                <button class="btn-primary" style="margin-top:6px;" onclick="applyLeave()">📝 अवकाश भेजें व प्राचार्य पत्र बनाएं</button>
+            </div>
+        </div>
+
+        <div id="generatedPrincipalAppBox" class="app-ready-box hidden">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                    <strong style="color:#1a237e; font-size:15px;">✅ प्राचार्य महोदय के नाम प्रार्थना-पत्र तैयार है!</strong>
+                    <div id="generatedAppSummary" style="font-size:13px; color:#333; margin-top:2px;"></div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button class="icon-btn btn-pdf" onclick="exportPrincipalApp('pdf')">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2l5 5h-5V4z"/></svg>
+                        PDF डाउनलोड
+                    </button>
+                    <button class="icon-btn btn-jpeg" onclick="exportPrincipalApp('jpeg')">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        JPEG इमेज
+                    </button>
+                    <button class="icon-btn btn-wa" onclick="sharePrincipalAppWhatsApp()">
+                        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.08.13.08.73-.16 1.41z"/></svg>
+                        प्राचार्य को WhatsApp भेजें
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mySubmittedAppsHistory" class="card" style="margin-top:10px; background:#fff;">
+            <strong>📂 मेरे द्वारा भेजे गए अवकाश / ड्यूटी हटवाने के प्रार्थना-पत्र (पुनः डाउनलोड / WhatsApp हेतु):</strong>
+            <div id="myAppsListContainer" style="margin-top:6px; font-size:13px; color:#555;">अभी तक कोई प्रार्थना-पत्र नहीं बनाया गया है।</div>
+        </div>
 
         <h3>🔄 पारस्परिक ड्यूटी अदला-बदली (Mutual Duty Swap — Perm↔Perm / SF↔SF / Perm↔SF / AS↔AS)</h3>
         <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
@@ -469,23 +563,14 @@
                 <small style="color:#666; display:block; margin-top:5px;">यदि आप अपना PIN भूल जाते हैं, तो Admin से नया PIN जनरेट करवा सकते हैं।</small>
             </div>
         </div>
-
-        <h3>अवकाश के लिए सूचित करें (Apply Leave)</h3>
-        <div class="grid-4" style="grid-template-columns: 1fr 1fr 1fr;">
-            <input type="date" id="leaveDate">
-            <select id="leaveShift">
-                <option value="All Shifts">पूरा दिन (All Shifts)</option>
-                <option value="Morning">Morning</option>
-                <option value="Noon">Noon</option>
-                <option value="Evening">Evening</option>
-            </select>
-            <button class="btn-primary" onclick="applyLeave()">अवकाश भेजें</button>
-        </div>
     </div>
 </div>
 
 <!-- ऑफ-स्क्रीन प्रिंटेबल ड्यूटी स्लिप (PDF एवं JPEG जनरेशन के लिए) -->
 <div id="printableSlipContainer"></div>
+
+<!-- ऑफ-स्क्रीन प्राचार्य प्रार्थना-पत्र (PDF एवं JPEG जनरेशन के लिए) -->
+<div id="printableAppContainer"></div>
 
 <!-- CAMERA CAPTURE MODAL -->
 <div id="cameraModal" class="hidden">
@@ -514,6 +599,29 @@
 
     const ADMIN_PASSCODE = "2026";
     const shifts = ["Morning", "Noon", "Evening"];
+    const MONTH_NAMES = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
+    function formatDateLong(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return "";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return isoDate;
+        const year = parts[0];
+        const monthIdx = parseInt(parts[1], 10) - 1;
+        const day = parts[2].padStart(2, '0');
+        const monthWord = MONTH_NAMES[monthIdx] || parts[1];
+        return `${day} ${monthWord} ${year}`;
+    }
+
+    function getTodayIsoDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
 
     let shiftTimings = JSON.parse(localStorage.getItem('jsh_timings_v9')) || {
         "Morning": "07:00 AM - 10:00 AM",
@@ -527,11 +635,13 @@
     ];
 
     let teacherGroups = JSON.parse(localStorage.getItem('jsh_groups_v9')) || [];
+    let separationRules = JSON.parse(localStorage.getItem('jsh_sep_rules_v9')) || [];
     let leaves = JSON.parse(localStorage.getItem('jsh_leaves_v9')) || [];
     let currentDuties = JSON.parse(localStorage.getItem('jsh_duties_v9')) || [];
     let cutHistory = JSON.parse(localStorage.getItem('jsh_cuts_v9')) || [];
     let swapRequests = JSON.parse(localStorage.getItem('jsh_swaps_v9')) || [];
     let shiftInchargesByDate = JSON.parse(localStorage.getItem('jsh_ss_by_date_v9')) || {};
+    let activePrincipalApp = null;
     let authenticatedSSSession = null;
     let activeDutyIndexForCamera = null;
     let videoStream = null;
@@ -539,6 +649,15 @@
     document.getElementById('dutyDate').valueAsDate = new Date();
     document.getElementById('ssLoginDate').valueAsDate = new Date();
     document.getElementById('leaveDate').valueAsDate = new Date();
+
+    function updateDatePreviews() {
+        const d1 = document.getElementById('dutyDate').value;
+        const d2 = document.getElementById('ssLoginDate').value;
+        const d3 = document.getElementById('leaveDate').value;
+        if (document.getElementById('dutyDateFormattedPreview')) document.getElementById('dutyDateFormattedPreview').innerText = d1 ? `चयनित दिनांक: ${formatDateLong(d1)}` : "";
+        if (document.getElementById('ssDateFormattedPreview')) document.getElementById('ssDateFormattedPreview').innerText = d2 ? formatDateLong(d2) : "";
+        if (document.getElementById('leaveDateFormattedPreview')) document.getElementById('leaveDateFormattedPreview').innerText = d3 ? formatDateLong(d3) : "";
+    }
 
     function normalizeShiftName(s) {
         if (!s) return "Morning";
@@ -551,6 +670,30 @@
     function getTeacherGroupName(tid) {
         const g = teacherGroups.find(grp => grp.memberIds && grp.memberIds.includes(tid));
         return g ? g.groupName : "";
+    }
+
+    // जांचें कि क्या दो शिक्षकों (या AS) के बीच कोई पृथक नियम (Separation Rule) सक्रिय है
+    function getSeparationConflict(tid, role, shift, date, dutiesList) {
+        const sName = normalizeShiftName(shift);
+        const sameShiftDuties = dutiesList.filter(d => d.date === date && normalizeShiftName(d.shift) === sName && d.teacherId !== tid);
+        const isAS = role && role.includes("AS");
+
+        for (const rule of separationRules) {
+            if (!rule.memberIds || !rule.memberIds.includes(tid)) continue;
+            if (rule.type === "AS_Separate" && !isAS) continue;
+
+            for (const d of sameShiftDuties) {
+                if (rule.memberIds.includes(d.teacherId)) {
+                    if (rule.type === "AS_Separate" && !d.dutyRole.includes("AS")) continue;
+                    return {
+                        rule,
+                        conflictTeacherName: d.name,
+                        conflictRole: d.dutyRole
+                    };
+                }
+            }
+        }
+        return null;
     }
 
     function updateShiftTimingUI() {
@@ -580,6 +723,7 @@
         localStorage.setItem('jsh_timings_v9', JSON.stringify(shiftTimings));
         localStorage.setItem('jsh_teachers_v9', JSON.stringify(teachers));
         localStorage.setItem('jsh_groups_v9', JSON.stringify(teacherGroups));
+        localStorage.setItem('jsh_sep_rules_v9', JSON.stringify(separationRules));
         localStorage.setItem('jsh_leaves_v9', JSON.stringify(leaves));
         localStorage.setItem('jsh_duties_v9', JSON.stringify(currentDuties));
         localStorage.setItem('jsh_cuts_v9', JSON.stringify(cutHistory));
@@ -587,7 +731,7 @@
         localStorage.setItem('jsh_ss_by_date_v9', JSON.stringify(shiftInchargesByDate));
         try {
             await db.collection('examSystem').doc('masterStateV9').set({
-                shiftTimings, teachers, teacherGroups, leaves, currentDuties, cutHistory, swapRequests, shiftInchargesByDate, updatedAt: new Date().toISOString()
+                shiftTimings, teachers, teacherGroups, separationRules, leaves, currentDuties, cutHistory, swapRequests, shiftInchargesByDate, updatedAt: new Date().toISOString()
             });
             document.getElementById('syncStatus').innerText = "🟢 लाइव क्लाउड सिंक सक्रिय (सभी डेटा सुरक्षित - " + new Date().toLocaleTimeString() + ")";
         } catch (err) {
@@ -602,12 +746,13 @@
             if (data.shiftTimings) shiftTimings = data.shiftTimings;
             teachers = data.teachers || teachers;
             teacherGroups = data.teacherGroups || teacherGroups;
+            separationRules = data.separationRules || separationRules;
             leaves = data.leaves || leaves;
             currentDuties = data.currentDuties || currentDuties;
             cutHistory = data.cutHistory || cutHistory;
             swapRequests = data.swapRequests || swapRequests;
             shiftInchargesByDate = data.shiftInchargesByDate || shiftInchargesByDate;
-            updateShiftTimingUI(); initAllDropdowns(); renderGroupsUI(); renderMasterList(); renderDutyTable(); renderLeavesAndCuts(); renderAdminSwapApprovals();
+            updateDatePreviews(); updateShiftTimingUI(); initAllDropdowns(); renderGroupsUI(); renderSeparationUI(); renderMasterList(); renderDutyTable(); renderLeavesAndCuts(); renderAdminSwapApprovals();
             if (authenticatedSSSession) renderSSPanel();
             if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDashboard();
         }
@@ -625,14 +770,16 @@
         document.getElementById('btnAdminView').classList.toggle('active-role', role === 'admin');
         document.getElementById('btnSSView').classList.toggle('active-role', role === 'ss');
         document.getElementById('btnUserView').classList.toggle('active-role', role === 'user');
+        updateDatePreviews();
         updateShiftTimingUI();
         initAllDropdowns();
-        if (role === 'admin') { renderGroupsUI(); renderDutyTable(); renderLeavesAndCuts(); renderMasterList(); renderAdminSwapApprovals(); }
+        if (role === 'admin') { renderGroupsUI(); renderSeparationUI(); renderDutyTable(); renderLeavesAndCuts(); renderMasterList(); renderAdminSwapApprovals(); }
         if (role === 'ss') resetSSAuth();
         if (role === 'user') resetUserAuth();
     }
 
     function onDutyDateChange() {
+        updateDatePreviews();
         const date = document.getElementById('dutyDate').value;
         const savedSS = shiftInchargesByDate[date];
         if (savedSS) {
@@ -643,8 +790,172 @@
         renderDutyTable();
     }
 
+    // --- प्राचार्य महोदय के नाम प्रार्थना-पत्र (PDF, JPEG & WhatsApp) ---
+    function buildPrincipalApplicationHTML(app) {
+        const formattedDutyDate = formatDateLong(app.date);
+        const formattedAppDate = formatDateLong(app.appliedDate || getTodayIsoDate());
+        const shiftText = app.shift === "All Shifts"
+            ? "सभी शिफ्ट (Morning, Noon एवं Evening)"
+            : `${app.shift} शिफ्ट (${shiftTimings[app.shift] || ''})`;
+
+        const isRemoval = app.type === "DutyRemoval";
+        const subjectLine = isRemoval
+            ? `परीक्षा दिनांक ${formattedDutyDate} (${app.shift} शिफ्ट) में आवंटित ${app.roleLabel} ड्यूटी से मुक्त करने / ड्यूटी हटवाने के संबंध में।`
+            : `परीक्षा दिनांक ${formattedDutyDate} (${shiftText}) को परीक्षा ड्यूटी से अवकाश प्रदान करने के संबंध में।`;
+
+        const bodyParagraph = isRemoval
+            ? `सविनय निवेदन है कि प्रार्थी/प्रार्थना <b>${app.name}</b> (${app.cat}), महाविद्यालय में आयोजित हो रही परीक्षाओं में दिनांक <b>${formattedDutyDate}</b> की <b>${shiftText}</b> में <b>${app.roleLabel}</b> के पद पर नियुक्त किया गया है। किंतु <b>"${app.reason}"</b> के कारण उक्त तिथि एवं शिफ्ट में परीक्षा ड्यूटी का निर्वहन करने में असमर्थ हूँ।`
+            : `सविनय निवेदन है कि प्रार्थी/प्रार्थना <b>${app.name}</b> (${app.cat}), <b>"${app.reason}"</b> के कारण दिनांक <b>${formattedDutyDate}</b> की <b>${shiftText}</b> में परीक्षा ड्यूटी पर उपस्थित होने में असमर्थ हूँ।`;
+
+        const closingParagraph = isRemoval
+            ? `अतः श्रीमान जी से विनम्र निवेदन है कि दिनांक <b>${formattedDutyDate}</b> की <b>${shiftText}</b> से मेरी लगी हुई <b>${app.roleLabel}</b> की ड्यूटी को निरस्त करने / हटवाने की कृपा करें। आपकी अति कृपा होगी।`
+            : `अतः श्रीमान जी से विनम्र निवेदन है कि प्रार्थी/प्रार्थना को दिनांक <b>${formattedDutyDate}</b> की <b>${shiftText}</b> की परीक्षा ड्यूटी से अवकाश प्रदान करने की कृपा करें। आपकी अति कृपा होगी।`;
+
+        return `
+            <div style="text-align:center; border-bottom:2px solid #1a237e; padding-bottom:10px; margin-bottom:22px;">
+                <h2 style="margin:0; color:#1a237e; font-size:21px; border:none;">J.S. HINDU P.G. COLLEGE, AMROHA</h2>
+                <div style="font-size:13px; color:#444; font-weight:bold;">परीक्षा ड्यूटी अवकाश / ड्यूटी संशोधन प्रार्थना-पत्र</div>
+            </div>
+
+            <div style="font-size:16px; color:#111;">
+                <p style="margin:0 0 14px 0;">
+                    सेवा में,<br>
+                    <strong>श्रीमान प्राचार्य महोदय,</strong><br>
+                    जे.एस. हिंदू पी.जी. कॉलेज,<br>
+                    अमरोहा (उ.प्र.)
+                </p>
+
+                <p style="margin:14px 0; background:#f3e5f5; padding:10px 14px; border-left:4px solid #1a237e;">
+                    <strong>विषय: ${subjectLine}</strong>
+                </p>
+
+                <p style="margin:14px 0;">महोदय,</p>
+
+                <p style="margin:12px 0; text-align:justify; text-indent:40px;">
+                    ${bodyParagraph}
+                </p>
+
+                <p style="margin:12px 0; text-align:justify; text-indent:40px;">
+                    ${closingParagraph}
+                </p>
+
+                <p style="margin:18px 0;">सधन्यवाद!</p>
+
+                <div style="margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                        <strong>दिनांक:</strong> ${formattedAppDate}<br>
+                        <strong>स्थान:</strong> अमरोहा
+                    </div>
+                    <div style="text-align:right;">
+                        <strong>प्रार्थी / आवेदक</strong><br>
+                        <span style="font-size:17px; color:#1a237e; font-weight:bold;">${app.name}</span><br>
+                        <span>पद: ${app.roleLabel}</span><br>
+                        <span>श्रेणी: ${app.cat}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async function generatePrincipalAppCanvas(app) {
+        const container = document.getElementById('printableAppContainer');
+        container.innerHTML = buildPrincipalApplicationHTML(app);
+        return await html2canvas(container, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+    }
+
+    async function exportPrincipalApp(format, customApp = null) {
+        const app = customApp || activePrincipalApp;
+        if (!app) return alert("कृपया पहले ड्यूटी हटवाने या अवकाश का अनुरोध सबमिट करें।");
+
+        const formattedDate = formatDateLong(app.date).replace(/\s+/g, '_');
+        const safeName = app.name.replace(/\s+/g, '_');
+        const typeTag = app.type === "DutyRemoval" ? "Duty_Removal_App" : "Leave_App";
+        const fileBase = `${typeTag}_${safeName}_${formattedDate}`;
+
+        const canvas = await generatePrincipalAppCanvas(app);
+
+        if (format === 'jpeg') {
+            const link = document.createElement('a');
+            link.download = `${fileBase}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } else if (format === 'pdf') {
+            const { jsPDF } = window.jspdf;
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const margin = 12;
+            const usableWidth = pageWidth - margin * 2;
+            const imgHeight = (canvas.height * usableWidth) / canvas.width;
+            pdf.addImage(imgData, 'JPEG', margin, margin, usableWidth, imgHeight);
+            pdf.save(`${fileBase}.pdf`);
+        }
+    }
+
+    function buildPrincipalAppWhatsAppText(app) {
+        const formattedDutyDate = formatDateLong(app.date);
+        const formattedAppDate = formatDateLong(app.appliedDate || getTodayIsoDate());
+        const shiftText = app.shift === "All Shifts"
+            ? "सभी शिफ्ट (Morning, Noon एवं Evening)"
+            : `${app.shift} शिफ्ट (${shiftTimings[app.shift] || ''})`;
+
+        const isRemoval = app.type === "DutyRemoval";
+        const subject = isRemoval
+            ? `परीक्षा दिनांक ${formattedDutyDate} (${app.shift} शिफ्ट) में आवंटित ${app.roleLabel} ड्यूटी हटवाने के संबंध में।`
+            : `परीक्षा दिनांक ${formattedDutyDate} (${shiftText}) को परीक्षा ड्यूटी से अवकाश प्रदान करने के संबंध में।`;
+
+        const body = isRemoval
+            ? `सविनय निवेदन है कि प्रार्थी *${app.name}* (${app.cat}), दिनांक *${formattedDutyDate}* की *${shiftText}* में *${app.roleLabel}* के पद पर नियुक्त है। *${app.reason}* के कारण उक्त ड्यूटी करने में असमर्थ हूँ। अतः उक्त ड्यूटी निरस्त करने / हटवाने की कृपा करें।`
+            : `सविनय निवेदन है कि प्रार्थी *${app.name}* (${app.cat}), *${app.reason}* के कारण दिनांक *${formattedDutyDate}* की *${shiftText}* में परीक्षा ड्यूटी पर उपस्थित होने में असमर्थ हूँ। अतः उक्त तिथि/शिफ्ट का अवकाश स्वीकृत करने की कृपा करें।`;
+
+        return [
+            `सेवा में,`,
+            `*श्रीमान प्राचार्य महोदय,*`,
+            `जे.एस. हिंदू पी.जी. कॉलेज, अमरोहा`,
+            ``,
+            `*विषय:* ${subject}`,
+            ``,
+            `महोदय,`,
+            `${body}`,
+            ``,
+            `सधन्यवाद!`,
+            `दिनांक: ${formattedAppDate}`,
+            `*प्रार्थी:* ${app.name} (${app.roleLabel} - ${app.cat})`
+        ].join("\n");
+    }
+
+    async function sharePrincipalAppWhatsApp(customApp = null) {
+        const app = customApp || activePrincipalApp;
+        if (!app) return alert("कृपया पहले ड्यूटी हटवाने या अवकाश का अनुरोध सबमिट करें।");
+
+        const text = buildPrincipalAppWhatsAppText(app);
+        const formattedDate = formatDateLong(app.date).replace(/\s+/g, '_');
+
+        if (navigator.canShare) {
+            try {
+                const canvas = await generatePrincipalAppCanvas(app);
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
+                const file = new File([blob], `Principal_Application_${formattedDate}.jpg`, { type: 'image/jpeg' });
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: `प्रार्थना-पत्र - ${app.name}`,
+                        text: text
+                    });
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+        window.open(waUrl, '_blank');
+    }
+
     // --- PDF, JPEG एवं WhatsApp ड्यूटी स्लिप जनरेशन ---
     function buildDutySlipHTML(date, shiftFilter) {
+        const formattedDate = formatDateLong(date);
         const targetShifts = shiftFilter === "ALL" ? shifts : [shiftFilter];
         const ssMap = shiftInchargesByDate[date] || {
             "Morning": document.getElementById('ssMorning').value,
@@ -715,7 +1026,7 @@
                 <h2 style="margin:0; color:#1a237e; font-size:21px; border:none;">J.S. HINDU P.G. COLLEGE, AMROHA</h2>
                 <div style="font-size:14px; font-weight:bold; color:#333; margin-top:3px;">परीक्षा कक्ष निरीक्षक एवं पर्यवेक्षक ड्यूटी चार्ट (Examination Duty Chart)</div>
                 <div style="margin-top:6px; font-size:14px; background:#fff3e0; display:inline-block; padding:4px 14px; border-radius:15px; border:1px solid #ffb74d;">
-                    <strong>परीक्षा दिनांक (Date):</strong> ${date} &nbsp;|&nbsp; <strong>शिफ्ट:</strong> ${shiftFilter === 'ALL' ? 'सभी शिफ्ट (Morning, Noon & Evening)' : shiftFilter}
+                    <strong>परीक्षा दिनांक (Date):</strong> ${formattedDate} &nbsp;|&nbsp; <strong>शिफ्ट:</strong> ${shiftFilter === 'ALL' ? 'सभी शिफ्ट (Morning, Noon & Evening)' : shiftFilter}
                 </div>
             </div>
             ${sectionsHtml}
@@ -735,13 +1046,15 @@
     async function exportShiftDutySlip(format, customDate = null, customShift = null) {
         const date = customDate || document.getElementById('dutyDate').value;
         const shiftFilter = customShift || document.getElementById('exportShiftFilter').value;
+        const formattedDate = formatDateLong(date);
 
         const matching = currentDuties.filter(d => d.date === date && (shiftFilter === "ALL" || normalizeShiftName(d.shift) === shiftFilter));
         if (matching.length === 0) {
-            return alert(`दिनांक ${date} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
+            return alert(`दिनांक ${formattedDate} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
         }
 
-        const fileBase = `JSHPGC_Duty_${date}_${shiftFilter}`;
+        const safeDateFile = formattedDate.replace(/\s+/g, '_');
+        const fileBase = `JSHPGC_Duty_${safeDateFile}_${shiftFilter}`;
         const canvas = await generateDutyCanvas(date, shiftFilter);
 
         if (format === 'jpeg') {
@@ -765,6 +1078,7 @@
     }
 
     function buildWhatsAppDutyText(date, shiftFilter) {
+        const formattedDate = formatDateLong(date);
         const targetShifts = shiftFilter === "ALL" ? shifts : [shiftFilter];
         const ssMap = shiftInchargesByDate[date] || {
             "Morning": document.getElementById('ssMorning').value,
@@ -775,7 +1089,7 @@
         let lines = [
             `*J.S. HINDU P.G. COLLEGE, AMROHA*`,
             `📋 *परीक्षा ड्यूटी सूचना (Exam Duty List)*`,
-            `📅 *दिनांक:* ${date}`,
+            `📅 *दिनांक:* ${formattedDate}`,
             `----------------------------------`
         ];
 
@@ -806,31 +1120,29 @@
     async function shareDutyOnWhatsApp(customDate = null, customShift = null) {
         const date = customDate || document.getElementById('dutyDate').value;
         const shiftFilter = customShift || document.getElementById('exportShiftFilter').value;
+        const formattedDate = formatDateLong(date);
         const text = buildWhatsAppDutyText(date, shiftFilter);
         if (!text) {
-            return alert(`दिनांक ${date} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
+            return alert(`दिनांक ${formattedDate} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
         }
 
-        // मोबाइल डिवाइस पर सीधे JPEG इमेज फाइल शेयर करने का प्रयास (Web Share API)
         if (navigator.canShare) {
             try {
+                const safeDateFile = formattedDate.replace(/\s+/g, '_');
                 const canvas = await generateDutyCanvas(date, shiftFilter);
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
-                const file = new File([blob], `JSHPGC_Duty_${date}_${shiftFilter}.jpg`, { type: 'image/jpeg' });
+                const file = new File([blob], `JSHPGC_Duty_${safeDateFile}_${shiftFilter}.jpg`, { type: 'image/jpeg' });
                 if (navigator.canShare({ files: [file] })) {
                     await navigator.share({
                         files: [file],
-                        title: `Exam Duty ${date} (${shiftFilter})`,
+                        title: `Exam Duty ${formattedDate} (${shiftFilter})`,
                         text: text
                     });
                     return;
                 }
-            } catch (e) {
-                // डेस्कटॉप ब्राउज़र या कैंसल होने पर नीचे WhatsApp Web लिंक खुलेगा
-            }
+            } catch (e) {}
         }
 
-        // डेस्कटॉप व सभी ब्राउज़र के लिए सीधे WhatsApp खोलें
         const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
         window.open(waUrl, '_blank');
     }
@@ -860,11 +1172,11 @@
             honorPref: true, prefs: ["Morning", "Noon", "Evening"]
         });
         document.getElementById('newTName').value = "";
-        saveAllData(); initAllDropdowns(); renderGroupsUI(); renderMasterList();
+        saveAllData(); initAllDropdowns(); renderGroupsUI(); renderSeparationUI(); renderMasterList();
         alert(`${name} को सूची में जोड़ दिया गया है।`);
     }
 
-    // --- ग्रुप / टीम प्रबंधन (COHORT GROUP BUILDER) ---
+    // --- ग्रुप / टीम प्रबंधन (COHORT GROUP BUILDER — साथ रखने हेतु) ---
     function renderGroupsUI() {
         const selectorBox = document.getElementById('groupMemberSelector');
         if (selectorBox) {
@@ -940,6 +1252,91 @@
         renderMasterList();
     }
 
+    // --- पृथक ड्यूटी नियम (SEPARATION RULES — अलग-अलग शिफ्ट में रखने हेतु) ---
+    function renderSeparationUI() {
+        const typeEl = document.getElementById('sepRuleType');
+        const headingEl = document.getElementById('sepSelectorHeading');
+        const selectorBox = document.getElementById('sepMemberSelector');
+        if (!typeEl || !selectorBox) return;
+
+        const ruleType = typeEl.value;
+        let candidates = teachers;
+        if (ruleType === "AS_Separate") {
+            headingEl.innerText = "कम से कम 2 AS चुनें जिनकी एक ही शिफ्ट में साथ ड्यूटी न लगे:";
+            candidates = teachers.filter(t => t.cat === "Permanent" || t.eligibility === "AS_Only" || t.eligibility === "All");
+        } else {
+            headingEl.innerText = "कम से कम 2 कक्ष निरीक्षक चुनें जिनकी सामान्यतः एक साथ ड्यूटी न लगे:";
+            candidates = teachers.filter(t => t.eligibility !== "SS_Only");
+        }
+
+        selectorBox.innerHTML = candidates.map(t => `
+            <label class="sep-chip">
+                <input type="checkbox" class="sep-member-chk" value="${t.id}">
+                <span>${t.name} <small>(${t.cat === 'Permanent' ? 'Perm' : (t.cat === 'Self-Finance' ? 'SF' : 'Ext')})</small></span>
+            </label>
+        `).join('');
+
+        const listBox = document.getElementById('savedSeparationRulesList');
+        if (!listBox) return;
+        if (separationRules.length === 0) {
+            listBox.innerHTML = `<small style="color:#555;">अभी कोई पृथक नियम नहीं बनाया गया है।</small>`;
+            return;
+        }
+
+        listBox.innerHTML = separationRules.map(r => {
+            const names = r.memberIds.map(id => {
+                const t = teachers.find(x => x.id === id);
+                return t ? t.name : '';
+            }).filter(Boolean).join(" ✕ ");
+
+            const typeBadge = r.type === "AS_Separate"
+                ? `<span class="sep-badge" style="background:#4a148c;">🚫 AS पृथक नियम</span>`
+                : `<span class="sep-badge">🚫 कक्ष निरीक्षक पृथक नियम</span>`;
+
+            return `
+                <div style="background:#fff; border:1px solid #ef9a9a; padding:8px 10px; border-radius:6px; margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                        ${typeBadge}
+                        <strong style="color:#b71c1c; margin-left:6px;">${r.label || 'अलग-अलग शिफ्ट अनिवार्य'}</strong><br>
+                        <small style="color:#222; font-weight:bold;">पृथक सदस्य: ${names}</small>
+                    </div>
+                    <button class="btn-danger" onclick="deleteSeparationRule('${r.id}')">🗑️ नियम हटाएं</button>
+                </div>`;
+        }).join('');
+    }
+
+    function createSeparationRule() {
+        const type = document.getElementById('sepRuleType').value;
+        const label = document.getElementById('sepRuleLabel').value.trim() || (type === "AS_Separate" ? "AS पृथक ड्यूटी" : "कक्ष निरीक्षक पृथक ड्यूटी");
+        const checkedBoxes = Array.from(document.querySelectorAll('.sep-member-chk:checked'));
+        const memberIds = checkedBoxes.map(cb => parseInt(cb.value));
+
+        if (memberIds.length < 2) {
+            return alert("कृपया कम से कम 2 नाम चुनें जिनकी एक साथ ड्यूटी नहीं लगनी चाहिए।");
+        }
+
+        separationRules.push({
+            id: "SEP" + Date.now(),
+            type,
+            label,
+            memberIds
+        });
+
+        document.getElementById('sepRuleLabel').value = "";
+        saveAllData();
+        renderSeparationUI();
+        renderMasterList();
+        alert(`पृथक नियम "${label}" सफलतापूर्वक सुरक्षित कर दिया गया है! अब सिस्टम इनकी ड्यूटी अलग-अलग शिफ्टों में लगाएगा।`);
+    }
+
+    function deleteSeparationRule(ruleId) {
+        if (!confirm("क्या आप वाकई इस पृथक नियम को हटाना चाहते हैं?")) return;
+        separationRules = separationRules.filter(r => r.id !== ruleId);
+        saveAllData();
+        renderSeparationUI();
+        renderMasterList();
+    }
+
     function adminResetTeacherPin(id) {
         let t = teachers.find(x => x.id === id);
         if (!t) return;
@@ -957,7 +1354,9 @@
         teachers = teachers.filter(t => t.id !== id);
         teacherGroups.forEach(g => { g.memberIds = g.memberIds.filter(mid => mid !== id); });
         teacherGroups = teacherGroups.filter(g => g.memberIds.length >= 2);
-        saveAllData(); initAllDropdowns(); renderGroupsUI(); renderMasterList();
+        separationRules.forEach(r => { r.memberIds = r.memberIds.filter(mid => mid !== id); });
+        separationRules = separationRules.filter(r => r.memberIds.length >= 2);
+        saveAllData(); initAllDropdowns(); renderGroupsUI(); renderSeparationUI(); renderMasterList();
     }
 
     function initAllDropdowns() {
@@ -1015,6 +1414,7 @@
             let totalAllot = t.totalAllotted !== undefined ? t.totalAllotted : (t.duties + (t.cutDuties || 0));
             let p1 = normalizeShiftName(t.prefs[0]), p2 = normalizeShiftName(t.prefs[1]);
             let grpName = getTeacherGroupName(t.id);
+            let sepCount = separationRules.filter(r => r.memberIds && r.memberIds.includes(t.id)).length;
 
             tbody.innerHTML += `
                 <tr>
@@ -1025,7 +1425,9 @@
                         <small style="color:#1a237e; font-weight:bold;">(PIN: ${t.pin})</small>
                     </td>
                     <td>
-                        ${grpName ? `<span class="group-badge">🤝 ${grpName}</span><br>` : ''}
+                        ${grpName ? `<span class="group-badge">🤝 ${grpName}</span> ` : ''}
+                        ${sepCount ? `<span class="sep-badge">🚫 पृथक नियम (${sepCount})</span>` : ''}
+                        ${(grpName || sepCount) ? '<br>' : ''}
                         <small style="color:#4a148c; font-weight:bold;">${eligLabels[t.eligibility || 'All']}</small><br>
                         <small>1. ${p1} | 2. ${p2}</small><br>
                         <input type="checkbox" style="width:auto;" ${t.honorPref ? 'checked' : ''} onchange="toggleHonor(${t.id})">
@@ -1060,23 +1462,30 @@
         saveAllData(); renderMasterList();
     }
 
-    function pickFairShift(teacher, currentShiftLoad) {
+    // शिफ्ट चुनते समय पृथक नियम (Separation Rule) की भी जांच करना
+    function pickFairShift(teacher, currentShiftLoad, role, date) {
         if (!teacher.shiftCounts) teacher.shiftCounts = { "Morning": 0, "Noon": 0, "Evening": 0 };
+
+        // पहले ऐसी शिफ्टें खोजें जिनमें कोई Separation Conflict न हो
+        const conflictFreeShifts = shifts.filter(s => !getSeparationConflict(teacher.id, role, s, date, currentDuties));
+        const candidateShifts = conflictFreeShifts.length > 0 ? conflictFreeShifts : shifts;
+
         if (teacher.honorPref) {
-            let bestShift = normalizeShiftName(teacher.prefs[0]);
+            let bestShift = candidateShifts[0];
             let bestScore = Infinity;
-            teacher.prefs.forEach((rawPref, prefRank) => {
-                let prefShift = normalizeShiftName(rawPref);
-                let score = (prefRank * 2) + (currentShiftLoad[prefShift] || 0) + ((teacher.shiftCounts[prefShift] || 0) * 1.5);
-                if (score < bestScore) { bestScore = score; bestShift = prefShift; }
+            candidateShifts.forEach(s => {
+                const prefRank = teacher.prefs.map(normalizeShiftName).indexOf(s);
+                const rankPenalty = prefRank === -1 ? 3 : prefRank;
+                const score = (rankPenalty * 2) + (currentShiftLoad[s] || 0) + ((teacher.shiftCounts[s] || 0) * 1.5);
+                if (score < bestScore) { bestScore = score; bestShift = s; }
             });
             return bestShift;
         } else {
-            return shifts.reduce((best, curr) => {
+            return candidateShifts.reduce((best, curr) => {
                 let currScore = ((teacher.shiftCounts[curr] || 0) * 2) + (currentShiftLoad[curr] || 0);
                 let bestScore = ((teacher.shiftCounts[best] || 0) * 2) + (currentShiftLoad[best] || 0);
                 return currScore < bestScore ? curr : best;
-            }, shifts[0]);
+            }, candidateShifts[0]);
         }
     }
 
@@ -1100,6 +1509,7 @@
 
     function generateDuties() {
         const date = document.getElementById('dutyDate').value;
+        const formattedDate = formatDateLong(date);
         shiftInchargesByDate[date] = {
             "Morning": document.getElementById('ssMorning').value,
             "Noon": document.getElementById('ssNoon').value,
@@ -1151,6 +1561,7 @@
 
         const minDutyOverall = teachers.length ? Math.min(...teachers.map(t => t.duties)) : 0;
 
+        // 1. पसंदीदा ग्रुप (Cohort Groups — एक साथ रखने हेतु)
         teacherGroups.forEach(grp => {
             const activeMembers = grp.memberIds
                 .map(id => teachers.find(t => t.id === id))
@@ -1224,6 +1635,7 @@
             }
         });
 
+        // 2. शेष AS एवं कक्ष निरीक्षक मांग (पृथक नियम / Separation Rules का पालन करते हुए)
         const demandSpecs = [
             { role: "Assistant Superintendent (AS)", cat: "Permanent", gender: "Female", count: remainingDemand["AS_Female"] },
             { role: "Assistant Superintendent (AS)", cat: "Permanent", gender: "Male",   count: remainingDemand["AS_Male"] },
@@ -1247,16 +1659,31 @@
 
             eligible.sort((a, b) => spec.role.includes("AS") ? ((a.asDuties - b.asDuties) || (a.duties - b.duties)) : (a.duties - b.duties));
 
-            eligible.slice(0, spec.count).forEach(t => {
-                let assignedShift = pickFairShift(t, shiftLoad);
+            let selectedCount = 0;
+            for (const t of eligible) {
+                if (selectedCount >= spec.count) break;
+                let assignedShift = pickFairShift(t, shiftLoad, spec.role, date);
+                const conflict = getSeparationConflict(t.id, spec.role, assignedShift, date, currentDuties);
+
+                if (conflict) {
+                    const allowSepOverride = confirm(
+                        `⚠️ पृथक ड्यूटी नियम चेतावनी (Separation Rule Alert)\n\n` +
+                        `${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है कि इनकी एक साथ ड्यूटी न लगे।\n` +
+                        `अन्य शिफ्ट उपलब्ध न होने के कारण दोनों की ड्यूटी "${assignedShift}" शिफ्ट में लग रही है।\n\n` +
+                        `क्या आप अपवाद स्वरूप इनकी ड्यूटी एक साथ लगाने की अनुमति देते हैं?`
+                    );
+                    if (!allowSepOverride) continue;
+                }
+
                 shiftLoad[assignedShift]++;
                 assignedTeacherIds.add(t.id);
                 addDutyRecord(date, t, assignedShift, spec.role);
-            });
+                selectedCount++;
+            }
         });
 
         saveAllData(); renderDutyTable(); renderMasterList();
-        alert(`दिनांक ${date} के लिए ड्यूटियां तथा प्रत्येक शिफ्ट के SS सुरक्षित कर दिए गए हैं!`);
+        alert(`दिनांक ${formattedDate} के लिए ड्यूटियां तथा प्रत्येक शिफ्ट के SS सुरक्षित कर दिए गए हैं!`);
     }
 
     function adminAddManualDuty() {
@@ -1269,13 +1696,22 @@
         if (currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
             return alert(`${t.name} की ड्यूटी पहले से ही ${shift} शिफ्ट में लगी हुई है।`);
         }
+
+        const conflict = getSeparationConflict(tid, role, shift, date, currentDuties);
+        if (conflict) {
+            if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${shift} शिफ्ट में साथ लगाना चाहते हैं?`)) {
+                return;
+            }
+        }
+
         addDutyRecord(date, t, shift, role);
         saveAllData(); renderDutyTable(); renderMasterList();
-        alert(`${t.name} की ड्यूटी ${shift} शिफ्ट में जोड़ दी गई है।`);
+        alert(`${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।`);
     }
 
     function renderDutyTable() {
         const date = document.getElementById('dutyDate').value;
+        const formattedDate = formatDateLong(date);
         const shiftFilter = document.getElementById('exportShiftFilter') ? document.getElementById('exportShiftFilter').value : "ALL";
         const tbody = document.querySelector('#dutyTable tbody');
         tbody.innerHTML = '';
@@ -1293,7 +1729,7 @@
             summaryParts.push(`<span style="color:#b71c1c; font-weight:bold;">❌ अनुपस्थित (${absentList.length}):</span> ` +
                 absentList.map(d => `<span class="absent-badge">${d.name} (${normalizeShiftName(d.shift)})</span>`).join(' '));
         }
-        bannerText.innerHTML = summaryParts.length ? summaryParts.join(" &nbsp;|&nbsp; ") : `दिनांक ${date} को अभी तक कोई विलंब या अनुपस्थिति दर्ज नहीं की गई है।`;
+        bannerText.innerHTML = summaryParts.length ? summaryParts.join(" &nbsp;|&nbsp; ") : `दिनांक ${formattedDate} को अभी तक कोई विलंब या अनुपस्थिति दर्ज नहीं की गई है।`;
 
         currentDuties.forEach((d, index) => {
             if (d.date !== date) return;
@@ -1341,6 +1777,13 @@
     function manualRoleChange(index, newRole) { currentDuties[index].dutyRole = newRole; saveAllData(); renderDutyTable(); }
     function manualShiftChange(index, newShift) {
         let d = currentDuties[index];
+        const conflict = getSeparationConflict(d.teacherId, d.dutyRole, newShift, d.date, currentDuties);
+        if (conflict) {
+            if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${d.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${newShift} शिफ्ट में रखना चाहते हैं?`)) {
+                renderDutyTable();
+                return;
+            }
+        }
         let oldShift = normalizeShiftName(d.shift);
         let t = teachers.find(x => x.id === d.teacherId);
         if (t && t.shiftCounts) {
@@ -1354,7 +1797,7 @@
     function cutDuty(index) {
         let removed = currentDuties[index];
         let sName = normalizeShiftName(removed.shift);
-        let reason = prompt(`${removed.name} की दिनांक ${removed.date} (${sName}) की ड्यूटी काटने का कारण लिखें:`, "छात्र संख्या कम / प्रशासनिक कारण");
+        let reason = prompt(`${removed.name} की दिनांक ${formatDateLong(removed.date)} (${sName}) की ड्यूटी काटने का कारण लिखें:`, "छात्र संख्या कम / प्रशासनिक कारण");
         if (reason === null) return;
 
         currentDuties.splice(index, 1);
@@ -1430,7 +1873,7 @@
             targetSel.innerHTML = `<option value="">-- अदला-बदली हेतु कोई समकक्ष ड्यूटी उपलब्ध नहीं --</option>`;
         } else {
             targetSel.innerHTML = eligiblePeers.map(item =>
-                `<option value="${item.idx}">${item.d.name} (${item.d.cat} | ${item.d.dutyRole.includes('AS') ? 'AS' : 'Inv'}) — दिनांक: ${item.d.date} (${normalizeShiftName(item.d.shift)})</option>`
+                `<option value="${item.idx}">${item.d.name} (${item.d.cat} | ${item.d.dutyRole.includes('AS') ? 'AS' : 'Inv'}) — दिनांक: ${formatDateLong(item.d.date)} (${normalizeShiftName(item.d.shift)})</option>`
             ).join('');
         }
     }
@@ -1541,9 +1984,9 @@
         box.innerHTML = readySwaps.map(sw => `
             <div class="swap-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
                 <div>
-                    🔄 <strong>${sw.fromName}</strong> (${sw.fromCat} | ${sw.fromDate} - ${sw.fromShift})
+                    🔄 <strong>${sw.fromName}</strong> (${sw.fromCat} | ${formatDateLong(sw.fromDate)} - ${sw.fromShift})
                     <strong>⇄</strong>
-                    <strong>${sw.toName}</strong> (${sw.toCat} | ${sw.toDate} - ${sw.toShift})
+                    <strong>${sw.toName}</strong> (${sw.toCat} | ${formatDateLong(sw.toDate)} - ${sw.toShift})
                     <br><small style="color:#006064;">भूमिका: ${sw.fromRole.includes('AS') ? 'Assistant Superintendent (AS)' : 'Invigilator'} | दोनों शिक्षकों की सहमति प्राप्त</small>
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -1556,6 +1999,7 @@
 
     // --- SHIFT-LOCKED SS PANEL ---
     function resetSSAuth() {
+        updateDatePreviews();
         authenticatedSSSession = null;
         document.getElementById('ssAuthenticatedArea').classList.add('hidden');
         document.getElementById('ssPersonalPinInput').value = "";
@@ -1579,7 +2023,7 @@
         const expectedSSName = assignedSSForDate[shift];
 
         if (t.name !== expectedSSName) {
-            return alert(`अनुमति अस्वीकृत!\nदिनांक ${date} की ${shift} शिफ्ट के अधिकृत SS "${expectedSSName}" हैं।\nआप केवल उसी शिफ्ट में परिवर्तन व उपस्थिति लगा सकते हैं जिसमें आप SS नियुक्त हैं।`);
+            return alert(`अनुमति अस्वीकृत!\nदिनांक ${formatDateLong(date)} की ${shift} शिफ्ट के अधिकृत SS "${expectedSSName}" हैं।\nआप केवल उसी शिफ्ट में परिवर्तन व उपस्थिति लगा सकते हैं जिसमें आप SS नियुक्त हैं।`);
         }
 
         authenticatedSSSession = { date, shift, ssName: t.name, ssId: t.id };
@@ -1592,6 +2036,7 @@
         const { date, shift, ssName } = authenticatedSSSession;
 
         document.getElementById('assignedSSName').innerText = ssName;
+        document.getElementById('ssActiveDateLabel').innerText = formatDateLong(date);
         document.getElementById('ssActiveShiftLabel').innerText = shift;
         document.getElementById('ssSelectedShiftTime').innerText = shiftTimings[shift] || '';
 
@@ -1606,7 +2051,7 @@
         ssSwapBox.innerHTML = relevantSwaps.length ? relevantSwaps.map(sw => `
             <div class="swap-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#fff;">
                 <div>
-                    🔄 <strong>${sw.fromName}</strong> (${sw.fromDate} - ${sw.fromShift}) <strong>⇄</strong> <strong>${sw.toName}</strong> (${sw.toDate} - ${sw.toShift})
+                    🔄 <strong>${sw.fromName}</strong> (${formatDateLong(sw.fromDate)} - ${sw.fromShift}) <strong>⇄</strong> <strong>${sw.toName}</strong> (${formatDateLong(sw.toDate)} - ${sw.toShift})
                     <br><small>दोनों शिक्षकों की सहमति प्राप्त (SS की अंतिम मंजूरी हेतु)</small>
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -1683,9 +2128,17 @@
         if (currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
             return alert(`${t.name} पहले से ही आपकी ${shift} शिफ्ट में शामिल हैं।`);
         }
+
+        const conflict = getSeparationConflict(tid, role, shift, date, currentDuties);
+        if (conflict) {
+            if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${shift} शिफ्ट में साथ लगाना चाहते हैं?`)) {
+                return;
+            }
+        }
+
         addDutyRecord(date, t, shift, role);
         saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
-        alert(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी ${shift} शिफ्ट में जोड़ दी गई है।`);
+        alert(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।`);
     }
 
     function ssChangeRole(idx, newRole) {
@@ -1805,6 +2258,9 @@
 
     // --- USER PANEL & SELF PASSWORD CHANGE ---
     function resetUserAuth() {
+        updateDatePreviews();
+        activePrincipalApp = null;
+        document.getElementById('generatedPrincipalAppBox').classList.add('hidden');
         document.getElementById('userPrivateArea').classList.add('hidden');
         document.getElementById('userPinInput').value = "";
     }
@@ -1830,6 +2286,35 @@
         document.getElementById('newSelfPinInput').value = "";
         saveAllData(); renderMasterList();
         alert(`आपका नया पासवर्ड (PIN) सफलतापूर्वक बदल दिया गया है! अगली बार लॉगिन के लिए नया PIN उपयोग करें।`);
+    }
+
+    function getAllAssignedSlotsForTeacher(tid, teacherName) {
+        const slots = [];
+        currentDuties.forEach((d, idx) => {
+            if (d.teacherId === tid) {
+                const roleShort = d.dutyRole.includes("AS") ? "Assistant Superintendent (AS)" : "Invigilator (कक्ष निरीक्षक)";
+                slots.push({
+                    key: `DUTY_${idx}`,
+                    date: d.date,
+                    shift: normalizeShiftName(d.shift),
+                    roleLabel: roleShort
+                });
+            }
+        });
+        Object.keys(shiftInchargesByDate).forEach(dt => {
+            const map = shiftInchargesByDate[dt] || {};
+            shifts.forEach(sh => {
+                if (map[sh] === teacherName) {
+                    slots.push({
+                        key: `SS_${dt}_${sh}`,
+                        date: dt,
+                        shift: sh,
+                        roleLabel: "Senior Superintendent (SS)"
+                    });
+                }
+            });
+        });
+        return slots;
     }
 
     function renderUserDashboard() {
@@ -1873,13 +2358,36 @@
             </div>
         `;
 
+        const removeSel = document.getElementById('removeDutySelect');
+        const allMySlots = getAllAssignedSlotsForTeacher(tid, t.name);
+        removeSel.innerHTML = allMySlots.length
+            ? allMySlots.map(s => `<option value="${s.date}|${s.shift}|${s.roleLabel}">${formatDateLong(s.date)} | ${s.shift} (${s.roleLabel})</option>`).join('')
+            : `<option value="">-- वर्तमान में कोई ड्यूटी आवंटित नहीं है --</option>`;
+
+        const myApps = leaves.filter(l => l.teacherId === tid);
+        const myAppsBox = document.getElementById('myAppsListContainer');
+        myAppsBox.innerHTML = myApps.length ? myApps.map((app, i) => `
+            <div style="border-bottom:1px dashed #ccc; padding:6px 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                    <span class="badge ${app.type === 'DutyRemoval' ? 'ext' : 'sf'}">${app.type === 'DutyRemoval' ? 'ड्यूटी हटवाने हेतु' : 'अवकाश हेतु'}</span>
+                    <strong>${formatDateLong(app.date)}</strong> (${app.shift}) — ${app.roleLabel || ''}
+                    <br><small>कारण: ${app.reason || 'अपरिहार्य कारण'}</small>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button class="icon-btn btn-pdf" style="padding:4px 9px; font-size:11px;" onclick="exportSavedAppByIndex(${tid}, ${i}, 'pdf')">📄 PDF</button>
+                    <button class="icon-btn btn-jpeg" style="padding:4px 9px; font-size:11px;" onclick="exportSavedAppByIndex(${tid}, ${i}, 'jpeg')">🖼️ JPEG</button>
+                    <button class="icon-btn btn-wa" style="padding:4px 9px; font-size:11px;" onclick="shareSavedAppByIndex(${tid}, ${i})">💬 WhatsApp</button>
+                </div>
+            </div>
+        `).join('') : "अभी तक कोई प्रार्थना-पत्र नहीं बनाया गया है।";
+
         const mySwapSel = document.getElementById('swapMyDutySelect');
         const myActiveDutiesList = [];
         currentDuties.forEach((d, idx) => {
             if (d.teacherId === tid && !d.certifiedBySS) myActiveDutiesList.push({ idx, d });
         });
         mySwapSel.innerHTML = myActiveDutiesList.length
-            ? myActiveDutiesList.map(item => `<option value="${item.idx}">${item.d.date} | ${normalizeShiftName(item.d.shift)} (${item.d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</option>`).join('')
+            ? myActiveDutiesList.map(item => `<option value="${item.idx}">${formatDateLong(item.d.date)} | ${normalizeShiftName(item.d.shift)} (${item.d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</option>`).join('')
             : `<option value="">-- बदलने हेतु कोई सक्रिय ड्यूटी नहीं --</option>`;
         populatePeerSwapTargets();
 
@@ -1890,7 +2398,7 @@
                 return `
                     <div class="swap-card">
                         <strong>${sw.fromName}</strong> (${sw.fromCat}) ने आपसे ड्यूटी बदलने का अनुरोध किया है:<br>
-                        उनकी ड्यूटी: <b>${sw.fromDate} (${sw.fromShift})</b> ⇄ आपकी ड्यूटी: <b>${sw.toDate} (${sw.toShift})</b>
+                        उनकी ड्यूटी: <b>${formatDateLong(sw.fromDate)} (${sw.fromShift})</b> ⇄ आपकी ड्यूटी: <b>${formatDateLong(sw.toDate)} (${sw.toShift})</b>
                         <div style="display:flex; gap:8px; margin-top:6px;">
                             <button class="btn-success" style="padding:5px;" onclick="respondToSwapByPeer('${sw.id}', true)">✔ स्वीकार करें</button>
                             <button class="btn-danger" style="padding:5px;" onclick="respondToSwapByPeer('${sw.id}', false)">✖ अस्वीकार</button>
@@ -1902,14 +2410,14 @@
                 : (sw.status === "Approved" ? `✔ स्वीकृत (${sw.approvedBy})` : "❌ अस्वीकृत"));
             return `
                 <div style="border-bottom:1px dashed #ccc; padding:5px 0; font-size:12px;">
-                    🔄 <b>${sw.fromName}</b> (${sw.fromDate} ${sw.fromShift}) ⇄ <b>${sw.toName}</b> (${sw.toDate} ${sw.toShift})<br>
+                    🔄 <b>${sw.fromName}</b> (${formatDateLong(sw.fromDate)} ${sw.fromShift}) ⇄ <b>${sw.toName}</b> (${formatDateLong(sw.toDate)} ${sw.toShift})<br>
                     स्थिति: <strong>${statusLabel}</strong>
                 </div>`;
         }).join('') : "अभी कोई अदला-बदली अनुरोध नहीं है।";
 
         const myCuts = cutHistory.filter(c => c.teacherId === tid);
         document.getElementById('userCutHistory').innerHTML = myCuts.length
-            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${c.date}</b> | ${normalizeShiftName(c.shift)} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
+            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${formatDateLong(c.date)}</b> | ${normalizeShiftName(c.shift)} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
             : "अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।";
 
         const box = document.getElementById('myDutyBox');
@@ -1922,7 +2430,7 @@
                 let statusTag = st === "Present" ? `<span class="ontime-badge">✔ प्रेजेंट</span>` : (st === "Late" ? `<span class="late-badge">⏰ विलंब (Late)</span>` : (st === "Absent" ? `<span class="absent-badge">❌ अनुपस्थित</span>` : ``));
                 html += `
                     <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;">
-                        <strong>दिनांक:</strong> ${d.date} | <strong>शिफ्ट:</strong> ${sName} (${shiftTimings[sName] || ''}) ${statusTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>
+                        <strong>दिनांक:</strong> ${formatDateLong(d.date)} | <strong>शिफ्ट:</strong> ${sName} (${shiftTimings[sName] || ''}) ${statusTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>
                         <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">${d.dutyRole}</span><br>
                         <strong>रिपोर्टिंग समय:</strong> ${d.reportingTime || 'प्रतीक्षारत'}<br>
                         <strong>SS प्रमाणीकरण:</strong> ${d.certifiedBySS ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>` : `<span class="pending-badge">SS प्रमाणीकरण शेष</span>`}
@@ -1934,6 +2442,55 @@
             }
         });
         box.innerHTML = html || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
+    }
+
+    function exportSavedAppByIndex(tid, idx, format) {
+        const myApps = leaves.filter(l => l.teacherId === tid);
+        if (myApps[idx]) exportPrincipalApp(format, myApps[idx]);
+    }
+
+    function shareSavedAppByIndex(tid, idx) {
+        const myApps = leaves.filter(l => l.teacherId === tid);
+        if (myApps[idx]) sharePrincipalAppWhatsApp(myApps[idx]);
+    }
+
+    function showGeneratedPrincipalAppBanner(appObj) {
+        activePrincipalApp = appObj;
+        const box = document.getElementById('generatedPrincipalAppBox');
+        const summary = document.getElementById('generatedAppSummary');
+        const typeText = appObj.type === "DutyRemoval" ? "लगी हुई ड्यूटी हटवाने का प्रार्थना-पत्र" : "अवकाश प्रार्थना-पत्र";
+        summary.innerHTML = `<strong>${typeText}</strong> | दिनांक: <b>${formatDateLong(appObj.date)}</b> (${appObj.shift}) | आवेदक: <b>${appObj.name}</b> (${appObj.roleLabel})`;
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function submitDutyRemovalRequest() {
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const t = teachers.find(x => x.id === tid);
+        const val = document.getElementById('removeDutySelect').value;
+        if (!val) return alert("ड्यूटी हटवाने के लिए आपकी कोई सक्रिय ड्यूटी चयनित नहीं है।");
+
+        const [date, shift, roleLabel] = val.split("|");
+        const reason = document.getElementById('removeDutyReason').value.trim() || "अपरिहार्य व्यक्तिगत कारण";
+
+        const appObj = {
+            type: "DutyRemoval",
+            teacherId: tid,
+            name: t.name,
+            cat: t.cat,
+            roleLabel,
+            date,
+            shift,
+            reason,
+            appliedDate: getTodayIsoDate()
+        };
+
+        leaves.unshift(appObj);
+        document.getElementById('removeDutyReason').value = "";
+        saveAllData();
+        renderLeavesAndCuts();
+        renderUserDashboard();
+        showGeneratedPrincipalAppBanner(appObj);
     }
 
     function savePreferences() {
@@ -1948,25 +2505,61 @@
         const t = teachers.find(x => x.id === tid);
         const date = document.getElementById('leaveDate').value;
         const shift = document.getElementById('leaveShift').value;
-        leaves.push({ teacherId: tid, name: t.name, date, shift });
-        saveAllData(); alert("अवकाश की सूचना एडमिन को भेज दी गई है।"); renderLeavesAndCuts();
+        const reason = document.getElementById('leaveReasonInput').value.trim() || "अपरिहार्य आवश्यक कार्य";
+
+        const eligMap = {
+            "SS_Only": "Senior Superintendent (SS)",
+            "AS_Only": "Assistant Superintendent (AS)",
+            "Inv_Only": "Invigilator (कक्ष निरीक्षक)",
+            "All": "शिक्षक / कक्ष निरीक्षक"
+        };
+
+        const appObj = {
+            type: "Leave",
+            teacherId: tid,
+            name: t.name,
+            cat: t.cat,
+            roleLabel: eligMap[t.eligibility || "All"],
+            date,
+            shift,
+            reason,
+            appliedDate: getTodayIsoDate()
+        };
+
+        leaves.unshift(appObj);
+        document.getElementById('leaveReasonInput').value = "";
+        saveAllData();
+        renderLeavesAndCuts();
+        renderUserDashboard();
+        showGeneratedPrincipalAppBanner(appObj);
     }
 
     function renderLeavesAndCuts() {
         const leaveDiv = document.getElementById('adminLeaveList');
         leaveDiv.innerHTML = leaves.length
-            ? leaves.map(l => `<div class="card"><strong>${l.name}</strong> ने <b>${l.date}</b> (${l.shift}) के लिए अवकाश मांगा है।</div>`).join('')
-            : "कोई लंबित अवकाश अनुरोध नहीं है।";
+            ? leaves.map(l => {
+                const badge = l.type === 'DutyRemoval'
+                    ? `<span class="badge ext">ड्यूटी हटवाने का अनुरोध</span>`
+                    : `<span class="badge sf">अवकाश अनुरोध</span>`;
+                return `<div class="card" style="border-left:3px solid ${l.type === 'DutyRemoval' ? '#ef6c00' : '#1a237e'};">
+                    ${badge} <strong>${l.name}</strong> (${l.roleLabel || l.cat || ''})<br>
+                    दिनांक: <b>${formatDateLong(l.date)}</b> (${l.shift})<br>
+                    <small>कारण: ${l.reason || 'उल्लेखित नहीं'}</small>
+                </div>`;
+            }).join('')
+            : "कोई लंबित अनुरोध नहीं है।";
 
         const cutDiv = document.getElementById('adminCutLog');
         cutDiv.innerHTML = cutHistory.length
-            ? cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${c.date}</b> (${normalizeShiftName(c.shift)})<br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
+            ? cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${formatDateLong(c.date)}</b> (${normalizeShiftName(c.shift)})<br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
             : "अभी कोई ड्यूटी नहीं काटी गई है।";
     }
 
+    updateDatePreviews();
     updateShiftTimingUI();
     initAllDropdowns();
     renderGroupsUI();
+    renderSeparationUI();
     renderMasterList();
     renderDutyTable();
     renderLeavesAndCuts();
