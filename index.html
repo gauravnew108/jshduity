@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a237e">
-    <title>JSHPGC Multi-Exam Duty Matrix (GJU, MJPRU, Competitive, Internal & Other)</title>
+    <title>JSHPGC Exam Duty Matrix & Allocation Portal</title>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -15,44 +15,14 @@
         header { background: var(--primary); color: white; padding: 14px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         .status-bar { background: #c8e6c9; color: #1b5e20; text-align: center; font-size: 12px; padding: 5px; font-weight: bold; }
 
-        /* 5-EXAM LAUNCHER BAR */
-        .exam-launcher-wrap { background: #101754; padding: 14px 10px 16px 10px; border-bottom: 3px solid #ff6f00; }
-        .exam-launcher-title { color: #ffe082; text-align: center; font-size: 13px; font-weight: bold; margin-bottom: 10px; letter-spacing: 0.3px; }
-        .exam-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
-        .exam-tile {
-            background: rgba(255, 255, 255, 0.12);
-            border: 2px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            border-radius: 12px;
-            padding: 12px 10px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.18s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-        .exam-tile:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-2px); }
-        .exam-tile .exam-icon { font-size: 28px; line-height: 1; }
-        .exam-tile .exam-name { font-size: 13.5px; font-weight: bold; line-height: 1.25; }
-        .exam-tile .exam-sub { font-size: 11px; opacity: 0.85; }
-        .exam-tile.active-exam {
-            background: linear-gradient(135deg, #ff6f00, #e65100);
-            border-color: #fff59d;
-            box-shadow: 0 4px 14px rgba(255, 111, 0, 0.55);
-            transform: scale(1.02);
-        }
-
         .active-exam-banner {
             background: #fff8e1;
             color: #e65100;
             text-align: center;
-            padding: 8px 12px;
-            font-size: 14px;
+            padding: 10px 14px;
+            font-size: 15px;
             font-weight: bold;
-            border-bottom: 2px solid #ffe082;
+            border-bottom: 2px solid #ffb300;
         }
         .timing-banner { background: #e3f2fd; color: #0d47a1; text-align: center; font-size: 13px; padding: 6px; border-bottom: 1px solid #bbdefb; font-weight: 600; }
         .role-switch { display: flex; flex-wrap: wrap; justify-content: center; background: #283593; padding: 8px; gap: 8px; }
@@ -78,6 +48,60 @@
         .btn-warn { background: #ef6c00; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 4px 8px; font-size: 11px; }
         .btn-export { background: #00695c; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 8px 15px; }
         .btn-danger { background: var(--danger); color: white; border: none; cursor: pointer; width: auto; padding: 5px 10px; font-size: 12px; }
+
+        /* CUSTOM TITLE & DEMAND POLL BOXES */
+        .custom-title-box {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border: 2px solid #ff8f00;
+            border-left: 6px solid #e65100;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .demand-poll-box {
+            background: linear-gradient(135deg, #f3e5f5, #ede7f6);
+            border: 2px solid #7b1fa2;
+            border-left: 6px solid #4a148c;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .consent-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .consent-option-card {
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 13.5px;
+            transition: all 0.15s;
+        }
+        .consent-option-card input { width: auto; margin: 0; transform: scale(1.2); }
+        .consent-opt-yes { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
+        .consent-opt-maybe { border-color: #ef6c00; background: #fff3e0; color: #e65100; }
+        .consent-opt-no { border-color: #c62828; background: #ffebee; color: #b71c1c; }
+
+        .duty-exam-ribbon {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffb74d;
+            border-left: 4px solid #e65100;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: block;
+        }
 
         /* DIRECT ALERT CHIPS (WHATSAPP / EMAIL / SMS) */
         .alert-btn-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -166,44 +190,12 @@
 
 <header>
     <h2 style="color:white; border:none; margin:0;">J.S. Hindu P.G. College, Amroha</h2>
-    <small>Multi-Examination Duty Matrix & Allocation Portal (परीक्षा-वार स्वतंत्र ड्यूटी प्रबंधन प्रणाली)</small>
+    <small>Examination Duty Matrix & Allocation Portal (परीक्षा ड्यूटी एवं उपस्थिति प्रबंधन प्रणाली)</small>
 </header>
 <div id="syncStatus" class="status-bar">🟢 लाइव क्लाउड सिंक सक्रिय (Firebase: jshduity Connected)</div>
 
-<!-- 5 EXAM MODE ICON LAUNCHER -->
-<div class="exam-launcher-wrap">
-    <div class="exam-launcher-title">👇 जिस परीक्षा के लिए ड्यूटी अलॉटमेंट एवं उपस्थिति प्रबंधन करना है, उस परीक्षा के आइकॉन को टच करें:</div>
-    <div class="exam-grid">
-        <button id="examBtn_GJU" class="exam-tile active-exam" onclick="selectExamMode('GJU')">
-            <span class="exam-icon">🎓</span>
-            <span class="exam-name">गुरु जंभेश्वर विश्वविद्यालय</span>
-            <span class="exam-sub">Guru Jambheshwar Univ. Exam</span>
-        </button>
-        <button id="examBtn_MJPRU" class="exam-tile" onclick="selectExamMode('MJPRU')">
-            <span class="exam-icon">🏛️</span>
-            <span class="exam-name">रुहेलखंड विश्वविद्यालय</span>
-            <span class="exam-sub">Rohilkhand Univ. (MJPRU) Exam</span>
-        </button>
-        <button id="examBtn_COMPETITIVE" class="exam-tile" onclick="selectExamMode('COMPETITIVE')">
-            <span class="exam-icon">📝</span>
-            <span class="exam-name">प्रतियोगी परीक्षा</span>
-            <span class="exam-sub">Competitive / Recruitment Exam</span>
-        </button>
-        <button id="examBtn_INTERNAL" class="exam-tile" onclick="selectExamMode('INTERNAL')">
-            <span class="exam-icon">🏫</span>
-            <span class="exam-name">आंतरिक परीक्षा</span>
-            <span class="exam-sub">College Internal / Mid-Term Exam</span>
-        </button>
-        <button id="examBtn_OTHER" class="exam-tile" onclick="selectExamMode('OTHER')">
-            <span class="exam-icon">📋</span>
-            <span class="exam-name">अन्य परीक्षा</span>
-            <span class="exam-sub">Other / Special Examinations</span>
-        </button>
-    </div>
-</div>
-
 <div id="activeExamBanner" class="active-exam-banner">
-    🎯 वर्तमान सक्रिय परीक्षा पोर्टल: 🎓 गुरु जंभेश्वर विश्वविद्यालय की परीक्षा (GJU Exam) — सभी ड्यूटियां, लेजर व रिपोर्ट इसी परीक्षा हेतु स्वतंत्र हैं
+    🎯 वर्तमान परीक्षा शीर्षक: <span id="globalExamTitleBanner">परीक्षा ड्यूटी चार्ट</span>
 </div>
 <div id="liveTimingDisplay" class="timing-banner">शिफ्ट समय: Morning (07:00 AM - 10:00 AM) | Noon (11:00 AM - 02:00 PM) | Evening (03:00 PM - 06:00 PM)</div>
 
@@ -215,8 +207,61 @@
 
 <!-- 1. ADMIN VIEW -->
 <div id="adminPanel" class="container">
+    <!-- ADMIN CUSTOM HEADING / EXAM TITLE FIELD -->
+    <div class="custom-title-box">
+        <label for="adminCustomExamTitle" style="font-size:15px; font-weight:bold; color:#bf360c; display:block; margin-bottom:4px;">
+            ✍️ ड्यूटी के ऊपर दिखने वाला परीक्षा का नाम / शीर्षक लिखें (सभी की ड्यूटी, SS पैनल, Teacher App व PDF पर दिखेगा):
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="text" id="adminCustomExamTitle" style="flex:1; min-width:250px; font-size:15px; font-weight:bold; background:#fff; border:2px solid #ff8f00;" placeholder="जैसे: गुरु जंभेश्वर विश्वविद्यालय मुख्य परीक्षा - 2026 / प्रतियोगी परीक्षा / आंतरिक परीक्षा">
+            <button class="btn-primary" style="width:auto; padding:9px 16px; background:#e65100;" onclick="saveCustomExamTitle()">💾 शीर्षक सेव करें</button>
+        </div>
+        <small style="color:#5d4037; display:block; margin-top:4px;">
+            नोट: एडमिन यहाँ जो भी लिखेगा, वह चयनित दिनांक की सभी ड्यूटियों के ठीक ऊपर (SS, AS एवं कक्ष निरीक्षक सभी को) स्पष्ट दिखाई देगा।
+        </small>
+    </div>
+
+    <!-- ADMIN DUTY CONSENT / DEMAND POLLING SECTION -->
+    <div class="demand-poll-box">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:16px; color:#4a148c;">🙋‍♂️ ड्यूटी सहमति / डिमांड आमंत्रण (प्रतियोगी या विशेष परीक्षा हेतु इच्छा पूछें)</strong>
+            <span id="demandPollStatusBadge" class="pending-badge" style="background:#4a148c;">सक्रिय सहमति आमंत्रण</span>
+        </div>
+        <p style="font-size:13px; color:#333; margin:0 0 10px 0;">
+            यदि कोई प्रतियोगी परीक्षा या विशेष परीक्षा आयोजित हो रही है और आप <b>SS, AS एवं Invigilators</b> से पूछना चाहते हैं कि कौन-कौन ड्यूटी करना चाहते हैं, तो नीचे विवरण भरकर सहमति मांगें। सभी लोग 3 विकल्पों (<b>1. ज़रूर करूँगा</b>, <b>2. आवश्यकता पड़ने पर</b>, <b>3. नहीं करना चाहता</b>) में उत्तर दे सकेंगे:
+        </p>
+        <div class="grid-4" style="grid-template-columns: 1.5fr 1fr 1.5fr 1fr; margin-bottom:8px;">
+            <div>
+                <label style="font-size:12px;"><strong>परीक्षा का नाम (जैसे: UPSC / SSC / UPPSC):</strong></label>
+                <input type="text" id="pollExamTitleInput" placeholder="जैसे: प्रतियोगी परीक्षा - रविवार विशेष">
+            </div>
+            <div>
+                <label style="font-size:12px;"><strong>परीक्षा दिनांक (Date):</strong></label>
+                <input type="date" id="pollExamDateInput">
+            </div>
+            <div>
+                <label style="font-size:12px;"><strong>विशेष निर्देश / शिफ्ट विवरण:</strong></label>
+                <input type="text" id="pollExamNoteInput" placeholder="जैसे: प्रातः 09:00 से 12:00 (रविवार)">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:5px;">
+                <button class="btn-bio" style="padding:10px;" onclick="publishDutyDemandPoll()">📢 सहमति मांगें</button>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <button class="icon-btn btn-wa" onclick="shareDemandPollWhatsApp()">💬 सभी शिक्षकों को WhatsApp पर सहमति संदेश भेजें</button>
+            <button class="icon-btn" style="background:#1565c0;" onclick="shareDemandPollEmailAll()">✉️ सभी को एक साथ Email (BCC) भेजें</button>
+            <button class="btn-danger" id="btnClosePoll" onclick="closeDutyDemandPoll()">🔒 सहमति आमंत्रण बंद करें</button>
+        </div>
+
+        <!-- LIVE CONSENT RESPONSES SUMMARY -->
+        <div id="adminPollResultsContainer" style="background:#fff; border:1px solid #ce93d8; border-radius:8px; padding:10px;">
+            <small style="color:#666;">अभी तक कोई सक्रिय सहमति आमंत्रण जारी नहीं किया गया है।</small>
+        </div>
+    </div>
+
     <div id="adminLateSummaryBanner" class="card" style="background:#fff3e0; border-left:5px solid #d84315; margin-bottom:12px;">
-        <strong>📊 इस परीक्षा में आज की उपस्थिति व अनुपस्थिति स्थिति (SS द्वारा प्रमाणित):</strong>
+        <strong>📊 आज की उपस्थिति व अनुपस्थिति स्थिति (SS द्वारा प्रमाणित):</strong>
         <div id="todayLateSummaryText" style="margin-top:5px;">आज अभी तक कोई विलंब या अनुपस्थिति दर्ज नहीं की गई है।</div>
     </div>
 
@@ -230,7 +275,7 @@
         <div id="adminPendingSwapsList" style="margin-top:8px;">अभी कोई ड्यूटी अदला-बदली अनुरोध लंबित नहीं है।</div>
     </div>
 
-    <h3>0. इस परीक्षा की शिफ्ट का समय निर्धारित करें (<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>)</h3>
+    <h3>0. शिफ्ट का समय निर्धारित करें</h3>
     <div class="grid-4" style="grid-template-columns: 1fr 1fr 1fr 0.8fr;">
         <div class="card">
             <label><strong>Morning शिफ्ट का समय:</strong></label>
@@ -330,7 +375,7 @@
         <div id="savedSeparationRulesList" style="margin-top:10px;"></div>
     </div>
 
-    <h3>2. [<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>] — दिनांक एवं शिफ्ट अनुसार SS व AS चुनें</h3>
+    <h3>2. दिनांक एवं शिफ्ट अनुसार SS व AS चुनें</h3>
     <div class="grid-4">
         <div class="card">
             <label><strong>परीक्षा दिनांक (Date):</strong></label>
@@ -358,7 +403,7 @@
         </div>
     </div>
 
-    <h3>3. इस परीक्षा की ड्यूटी संख्या डालें (केवल संख्या भरें)</h3>
+    <h3>3. ड्यूटी संख्या डालें (केवल संख्या भरें)</h3>
     <div class="grid-4">
         <div class="demand-box" style="border-left-color: #4a148c;">
             <strong style="color:#4a148c;">A. Assistant Superintendent (AS)</strong>
@@ -381,7 +426,7 @@
             <div class="demand-row"><label>पुरुष (Male):</label><input type="number" id="reqExt_M" value="1" min="0"></div>
         </div>
     </div>
-    <button class="btn-primary" onclick="generateDuties()">⚡ इस परीक्षा के लिए ऑटो ड्यूटी लगाएं (<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>)</button>
+    <button class="btn-primary" onclick="generateDuties()">⚡ ऑटो ड्यूटी लगाएं</button>
 
     <!-- DIRECT NOTIFICATION DISPATCH BOX AFTER DUTY ALLOCATION -->
     <div id="dutyDispatchCenter" class="notify-queue-box hidden">
@@ -396,7 +441,7 @@
     </div>
 
     <div class="card" style="background:#e8f5e9; border-left:4px solid #2e7d32; margin-top:15px;">
-        <strong>➕ इस परीक्षा की किसी भी शिफ्ट में तुरंत नया व्यक्ति जोड़ें (Admin Quick Add Duty + Auto Notification Prompt):</strong>
+        <strong>➕ किसी भी शिफ्ट में तुरंत नया व्यक्ति जोड़ें (Admin Quick Add Duty + Auto Notification Prompt):</strong>
         <div class="grid-4" style="grid-template-columns: 2fr 1.2fr 1.2fr 1fr; margin-bottom:0;">
             <select id="adminQuickTeacher"></select>
             <select id="adminQuickShift">
@@ -413,8 +458,8 @@
     </div>
 
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-top:20px; border-bottom:2px solid #e0e0e0; gap:10px;">
-        <h3 style="border:none; margin:0;">4. [<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>] — आवंटित ड्यूटी सूची एवं व्यक्तिगत सूचना</h3>
-        <button class="btn-export" onclick="exportDutyCSV()">📊 इस परीक्षा का मास्टर लेजर CSV</button>
+        <h3 style="border:none; margin:0;">4. आवंटित ड्यूटी सूची एवं व्यक्तिगत सूचना</h3>
+        <button class="btn-export" onclick="exportDutyCSV()">📊 मास्टर लेजर CSV डाउनलोड</button>
     </div>
 
     <div class="share-toolbar">
@@ -445,7 +490,7 @@
     <table id="dutyTable">
         <thead>
             <tr>
-                <th>शिक्षक का नाम, जेंडर व संपर्क</th>
+                <th>शिक्षक का नाम, जेंडर व परीक्षा शीर्षक</th>
                 <th>भूमिका (Role)</th>
                 <th>आवंटित शिफ्ट</th>
                 <th>व्यक्तिगत ड्यूटी संदेश भेजें<br>(WhatsApp / Email / SMS)</th>
@@ -456,7 +501,7 @@
         <tbody></tbody>
     </table>
 
-    <h3>5. [<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>] — संपूर्ण शिक्षक ड्यूटी, संपर्क (Mobile/WA/Email) एवं PIN लेजर</h3>
+    <h3>5. संपूर्ण शिक्षक ड्यूटी, संपर्क (Mobile/WA/Email) एवं PIN लेजर</h3>
     <table id="teacherMasterTable">
         <thead>
             <tr>
@@ -473,7 +518,7 @@
         <tbody></tbody>
     </table>
 
-    <h3>6. इस परीक्षा की कटी हुई ड्यूटियों का लॉग एवं अवकाश / ड्यूटी हटवाने के अनुरोध</h3>
+    <h3>6. कटी हुई ड्यूटियों का लॉग एवं अवकाश / ड्यूटी हटवाने के अनुरोध</h3>
     <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
         <div>
             <h4>हाल ही में कटी ड्यूटियां (Cancelled Log)</h4>
@@ -489,9 +534,9 @@
 <!-- 2. SENIOR SUPERINTENDENT (SHIFT IN-CHARGE) VIEW -->
 <div id="ssPanel" class="container hidden">
     <div class="card" style="background: #e8eaf6; border-color: #3f51b5;">
-        <h3>[<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>] — SS शिफ्ट लॉगिन एवं उपस्थिति नियंत्रण</h3>
+        <h3>SS शिफ्ट लॉगिन एवं उपस्थिति नियंत्रण</h3>
         <p style="font-size:13px; color:#333; margin-top:0;">
-            नियम: इस परीक्षा में जिस शिफ्ट में जिस SS की ड्यूटी लगाई गई है, केवल वही SS अपने व्यक्तिगत PIN से लॉगिन करके <b>अपनी शिफ्ट</b> में Present / Late / Absent लगाने, अपनी Google Location साझा करने, नई ड्यूटी जोड़ने तथा ड्यूटी एक्सचेंज को फाइनल स्वीकृत करने का अधिकारी है।
+            नियम: जिस शिफ्ट में जिस SS की ड्यूटी लगाई गई है, केवल वही SS अपने व्यक्तिगत PIN से लॉगिन करके <b>अपनी शिफ्ट</b> में Present / Late / Absent लगाने, अपनी Google Location साझा करने, नई ड्यूटी जोड़ने तथा ड्यूटी एक्सचेंज को फाइनल स्वीकृत करने का अधिकारी है।
         </p>
         <div class="grid-4" style="grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr;">
             <div>
@@ -524,7 +569,7 @@
     <div id="ssAuthenticatedArea" class="hidden">
         <div class="card" style="background:#f3e5f5; border-left:5px solid #4a148c; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-                <strong>परीक्षा:</strong> <span class="currentExamInlineName" style="color:#e65100; font-weight:bold;">-</span><br>
+                <div class="duty-exam-ribbon" id="ssDutyExamTitleBox">परीक्षा ड्यूटी</div>
                 <strong>सक्रिय शिफ्ट इंचार्ज (SS):</strong> <span id="assignedSSName" style="color:#1a237e; font-size:16px;">-</span><br>
                 <strong>दिनांक व शिफ्ट:</strong> <span id="ssActiveDateLabel" style="font-weight:bold; color:#1a237e;">-</span> | <span id="ssActiveShiftLabel" style="font-weight:bold;">-</span> (<span id="ssSelectedShiftTime">-</span>)<br>
                 <strong>सहायक AS:</strong> <span id="assignedASList" style="color:#4a148c; font-weight:bold;">-</span>
@@ -600,6 +645,35 @@
     </div>
 
     <div id="userPrivateArea" class="hidden">
+        <!-- ACTIVE DUTY DEMAND / CONSENT POLL FOR TEACHER / SS / AS -->
+        <div id="userDemandPollCard" class="demand-poll-box hidden">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                <strong style="color:#4a148c; font-size:15.5px;">🙋‍♂️ एडमिन द्वारा परीक्षा ड्यूटी हेतु सहमति / इच्छा मांगी गई है:</strong>
+                <span id="userPollBadge" class="pending-badge" style="background:#4a148c;">सहमति दें</span>
+            </div>
+            <div id="userPollDetailsText" style="font-size:13.5px; color:#222; background:#fff; padding:8px 12px; border-radius:6px; border:1px solid #ce93d8;"></div>
+
+            <div class="consent-choice-grid">
+                <label class="consent-option-card consent-opt-yes">
+                    <input type="radio" name="userConsentChoice" value="Yes_Definitely">
+                    <span>1. ✅ हाँ, मैं इस परीक्षा में ज़रूर ड्यूटी करूँगा</span>
+                </label>
+                <label class="consent-option-card consent-opt-maybe">
+                    <input type="radio" name="userConsentChoice" value="If_Needed">
+                    <span>2. ⚖️ आवश्यकता पड़ने पर ड्यूटी करवाइए</span>
+                </label>
+                <label class="consent-option-card consent-opt-no">
+                    <input type="radio" name="userConsentChoice" value="Not_Willing">
+                    <span>3. ❌ मैं इस परीक्षा में ड्यूटी नहीं करना चाहता हूँ</span>
+                </label>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px;">
+                <input type="text" id="userConsentRemark" style="flex:1; min-width:220px;" placeholder="कोई टिप्पणी / पसंदीदा भूमिका (SS / AS / Invigilator) लिखें (वैकल्पिक)...">
+                <button class="btn-bio" style="width:auto; padding:9px 18px;" onclick="submitUserDutyConsent()">💾 मेरी सहमति दर्ज करें</button>
+            </div>
+        </div>
+
         <!-- MANDATORY CONTACT SUBMISSION CARD -->
         <div id="userContactStatusCard" class="contact-mandatory-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
@@ -628,7 +702,7 @@
             </div>
         </div>
 
-        <h3>[<span class="currentExamInlineName">गुरु जंभेश्वर विश्वविद्यालय की परीक्षा</span>] — मेरा संपूर्ण ड्यूटी लेजर</h3>
+        <h3>मेरा संपूर्ण ड्यूटी लेजर</h3>
         <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));" id="userSummaryCards"></div>
 
         <!-- LIVE GOOGLE LOCATION SHARING FOR SS, AS & INVIGILATOR -->
@@ -646,6 +720,9 @@
                 </div>
             </div>
         </div>
+
+        <h3>मेरी सक्रिय ड्यूटियां एवं सेल्फ-वेरिफिकेशन (Active Duties)</h3>
+        <div id="myDutyBox" class="card">अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।</div>
 
         <h3>📄 प्राचार्य महोदय को प्रार्थना-पत्र (हाथ से टाइप करें या माइक से बोलकर लिखें — PDF / JPEG / WhatsApp)</h3>
         <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
@@ -714,7 +791,7 @@
         </div>
 
         <div id="mySubmittedAppsHistory" class="card" style="margin-top:10px; background:#fff;">
-            <strong>📂 इस परीक्षा में मेरे द्वारा भेजे गए प्रार्थना-पत्र (पुनः डाउनलोड / WhatsApp हेतु):</strong>
+            <strong>📂 मेरे द्वारा भेजे गए प्रार्थना-पत्र (पुनः डाउनलोड / WhatsApp हेतु):</strong>
             <div id="myAppsListContainer" style="margin-top:6px; font-size:13px; color:#555;">अभी तक कोई प्रार्थना-पत्र नहीं बनाया गया है।</div>
         </div>
 
@@ -737,9 +814,6 @@
 
         <h3>मेरा कटी हुई ड्यूटियों का विवरण (My Cancelled / Cut Duties)</h3>
         <div id="userCutHistory" class="card">अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।</div>
-
-        <h3>मेरी सक्रिय ड्यूटियां एवं सेल्फ-वेरिफिकेशन (Active Duties)</h3>
-        <div id="myDutyBox" class="card">अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।</div>
 
         <div class="grid-4" style="grid-template-columns: 1.4fr 1fr;">
             <div class="card">
@@ -810,22 +884,11 @@
         "July", "August", "September", "October", "November", "December"
     ];
 
-    const EXAM_MODES = {
-        "GJU": { id: "GJU", icon: "🎓", title: "गुरु जंभेश्वर विश्वविद्यालय की परीक्षा", short: "GJU Exam" },
-        "MJPRU": { id: "MJPRU", icon: "🏛️", title: "रुहेलखंड विश्वविद्यालय की परीक्षा", short: "MJPRU Exam" },
-        "COMPETITIVE": { id: "COMPETITIVE", icon: "📝", title: "प्रतियोगी परीक्षा", short: "Competitive Exam" },
-        "INTERNAL": { id: "INTERNAL", icon: "🏫", title: "आंतरिक परीक्षा", short: "Internal Exam" },
-        "OTHER": { id: "OTHER", icon: "📋", title: "अन्य परीक्षा", short: "Other Exam" }
-    };
-
-    let currentExamId = localStorage.getItem('jsh_active_exam_id') || "GJU";
-
-    function getCurrentExamObj() {
-        return EXAM_MODES[currentExamId] || EXAM_MODES["GJU"];
-    }
-
-    function createEmptyExamBucket() {
+    function createEmptyDutyState() {
         return {
+            activeExamTitle: "परीक्षा ड्यूटी चार्ट - 2026",
+            examTitlesByDate: {},
+            activeDemandPoll: null,
             shiftTimings: {
                 "Morning": "07:00 AM - 10:00 AM",
                 "Noon": "11:00 AM - 02:00 PM",
@@ -876,39 +939,366 @@
         return Boolean(sanitizePhone10(t.mobile) && sanitizePhone10(t.whatsapp) && isValidEmail(t.email));
     }
 
-    // साझा मास्टर स्टाफ, ग्रुप व पृथक नियम
-    let teachers = JSON.parse(localStorage.getItem('jsh_teachers_v10')) || [
+    let teachers = JSON.parse(localStorage.getItem('jsh_teachers_v12')) || [
         { id: 1, name: "डॉ. गौरव सिंह", gender: "Male", cat: "Permanent", eligibility: "All", mobile: "", whatsapp: "", email: "", pin: "1111", honorPref: true, prefs: ["Morning", "Noon", "Evening"] },
         { id: 2, name: "प्रो. मनन कौशल", gender: "Male", cat: "Permanent", eligibility: "All", mobile: "", whatsapp: "", email: "", pin: "1111", honorPref: true, prefs: ["Noon", "Morning", "Evening"] }
     ];
-    let teacherGroups = JSON.parse(localStorage.getItem('jsh_groups_v10')) || [];
-    let separationRules = JSON.parse(localStorage.getItem('jsh_sep_rules_v10')) || [];
+    let teacherGroups = JSON.parse(localStorage.getItem('jsh_groups_v12')) || [];
+    let separationRules = JSON.parse(localStorage.getItem('jsh_sep_rules_v12')) || [];
+    let dutyState = JSON.parse(localStorage.getItem('jsh_duty_state_v12')) || createEmptyDutyState();
 
-    // प्रत्येक परीक्षा के लिए स्वतंत्र डेटा बकेट
-    let examDataMap = JSON.parse(localStorage.getItem('jsh_exam_map_v10')) || {
-        "GJU": createEmptyExamBucket(),
-        "MJPRU": createEmptyExamBucket(),
-        "COMPETITIVE": createEmptyExamBucket(),
-        "INTERNAL": createEmptyExamBucket(),
-        "OTHER": createEmptyExamBucket()
-    };
+    function ensureDutyStateFields() {
+        if (!dutyState) dutyState = createEmptyDutyState();
+        if (!dutyState.activeExamTitle) dutyState.activeExamTitle = "परीक्षा ड्यूटी चार्ट - 2026";
+        if (!dutyState.examTitlesByDate) dutyState.examTitlesByDate = {};
+        if (dutyState.activeDemandPoll === undefined) dutyState.activeDemandPoll = null;
+        if (!dutyState.shiftTimings) dutyState.shiftTimings = { "Morning": "07:00 AM - 10:00 AM", "Noon": "11:00 AM - 02:00 PM", "Evening": "03:00 PM - 06:00 PM" };
+        if (!dutyState.leaves) dutyState.leaves = [];
+        if (!dutyState.currentDuties) dutyState.currentDuties = [];
+        if (!dutyState.cutHistory) dutyState.cutHistory = [];
+        if (!dutyState.swapRequests) dutyState.swapRequests = [];
+        if (!dutyState.locationLogs) dutyState.locationLogs = [];
+        if (!dutyState.shiftInchargesByDate) dutyState.shiftInchargesByDate = {};
+        if (!dutyState.teacherStats) dutyState.teacherStats = {};
+    }
+    ensureDutyStateFields();
 
-    Object.keys(EXAM_MODES).forEach(k => {
-        if (!examDataMap[k]) examDataMap[k] = createEmptyExamBucket();
-        if (!examDataMap[k].teacherStats) examDataMap[k].teacherStats = {};
-        if (!examDataMap[k].locationLogs) examDataMap[k].locationLogs = [];
-    });
+    document.getElementById('dutyDate').valueAsDate = new Date();
+    document.getElementById('ssLoginDate').valueAsDate = new Date();
+    document.getElementById('leaveDate').valueAsDate = new Date();
+    document.getElementById('pollExamDateInput').valueAsDate = new Date();
 
-    function getBucket() {
-        if (!examDataMap[currentExamId]) examDataMap[currentExamId] = createEmptyExamBucket();
-        if (!examDataMap[currentExamId].locationLogs) examDataMap[currentExamId].locationLogs = [];
-        return examDataMap[currentExamId];
+    // --- ADMIN DUTY CONSENT / DEMAND POLLING FUNCTIONS ---
+    function publishDutyDemandPoll() {
+        const title = document.getElementById('pollExamTitleInput').value.trim();
+        const date = document.getElementById('pollExamDateInput').value;
+        const note = document.getElementById('pollExamNoteInput').value.trim();
+
+        if (!title) return alert("कृपया परीक्षा का नाम लिखें जिसके लिए सहमति मांगी जा रही है।");
+        if (!date) return alert("कृपया परीक्षा दिनांक चुनें।");
+
+        const existingResponses = (dutyState.activeDemandPoll && dutyState.activeDemandPoll.title === title && dutyState.activeDemandPoll.date === date)
+            ? (dutyState.activeDemandPoll.responses || {})
+            : {};
+
+        dutyState.activeDemandPoll = {
+            pollId: "POLL" + Date.now(),
+            title,
+            date,
+            note,
+            isOpen: true,
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            responses: existingResponses
+        };
+
+        // परीक्षा शीर्षक भी अपडेट कर दें ताकि सुविधा रहे
+        dutyState.activeExamTitle = title;
+        dutyState.examTitlesByDate[date] = title;
+        document.getElementById('dutyDate').value = date;
+        updateExamTitleBannerUI();
+
+        saveAllData();
+        renderAdminDemandPoll();
+        if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDemandPollCard();
+        alert(`"${title}" (${formatDateLong(date)}) के लिए ड्यूटी सहमति आमंत्रण जारी कर दिया गया है! अब सभी SS, AS एवं कक्ष निरीक्षक Teacher App में अपनी सहमति दर्ज कर सकते हैं।`);
+    }
+
+    function closeDutyDemandPoll() {
+        if (!dutyState.activeDemandPoll) return alert("कोई सक्रिय सहमति आमंत्रण नहीं है।");
+        if (!confirm("क्या आप वाकई इस सहमति आमंत्रण को बंद करना चाहते हैं?")) return;
+        dutyState.activeDemandPoll.isOpen = false;
+        saveAllData();
+        renderAdminDemandPoll();
+        if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDemandPollCard();
+    }
+
+    function shareDemandPollWhatsApp() {
+        const poll = dutyState.activeDemandPoll;
+        if (!poll) return alert("कृपया पहले ऊपर से '📢 सहमति मांगें' बटन दबाकर सहमति आमंत्रण जारी करें।");
+        const msg = [
+            `📢 *परीक्षा ड्यूटी सहमति / इच्छा आमंत्रण*`,
+            `🏫 *J.S. Hindu P.G. College, Amroha*`,
+            `🎯 *परीक्षा:* ${poll.title}`,
+            `📅 *दिनांक:* ${formatDateLong(poll.date)}`,
+            poll.note ? `📝 *विवरण:* ${poll.note}` : ``,
+            ``,
+            `सभी *SS, AS एवं कक्ष निरीक्षकों* से अनुरोध है कि कृपया पोर्टल के *Teacher App* में लॉगिन करके निम्नलिखित 3 विकल्पों में अपनी सहमति शीघ्र दर्ज करें:`,
+            `1️⃣ ✅ हाँ, मैं इस परीक्षा में ज़रूर ड्यूटी करूँगा`,
+            `2️⃣ ⚖️ आवश्यकता पड़ने पर ड्यूटी करवाइए`,
+            `3️⃣ ❌ मैं इस परीक्षा में ड्यूटी नहीं करना चाहता हूँ`,
+            ``,
+            `सादर,`,
+            `मुख्य परीक्षा नियंत्रक / Admin`
+        ].filter(Boolean).join("\n");
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function shareDemandPollEmailAll() {
+        const poll = dutyState.activeDemandPoll;
+        if (!poll) return alert("कृपया पहले सहमति आमंत्रण जारी करें।");
+        const emails = teachers.map(t => t.email).filter(isValidEmail);
+        if (emails.length === 0) return alert("किसी भी शिक्षक की Email ID दर्ज नहीं है।");
+        const subject = `परीक्षा ड्यूटी सहमति आमंत्रण: ${poll.title} (${formatDateLong(poll.date)})`;
+        const body = [
+            `आदरणीय प्राध्यापक गण (SS / AS / कक्ष निरीक्षक),`,
+            ``,
+            `परीक्षा "${poll.title}" (दिनांक: ${formatDateLong(poll.date)}) हेतु ड्यूटी व्यवस्था के लिए आपकी सहमति अपेक्षित है।`,
+            poll.note ? `विवरण: ${poll.note}` : ``,
+            ``,
+            `कृपया ड्यूटी पोर्टल के Teacher App में अपने PIN से लॉगिन करके इन 3 विकल्पों में अपनी सहमति दर्ज करें:`,
+            `1. हाँ, मैं इस परीक्षा में ज़रूर ड्यूटी करूँगा`,
+            `2. आवश्यकता पड़ने पर ड्यूटी करवाइए`,
+            `3. मैं इस परीक्षा में ड्यूटी नहीं करना चाहता हूँ`,
+            ``,
+            `सादर,`,
+            `मुख्य परीक्षा नियंत्रक / Admin`,
+            `J.S. Hindu P.G. College, Amroha`
+        ].filter(Boolean).join("\n");
+        window.open(`mailto:?bcc=${encodeURIComponent(emails.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
+    }
+
+    function submitUserDutyConsent() {
+        const poll = dutyState.activeDemandPoll;
+        if (!poll || !poll.isOpen) return alert("वर्तमान में कोई खुला सहमति आमंत्रण नहीं है।");
+
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const t = teachers.find(x => x.id === tid);
+        if (!t) return;
+
+        const selectedRadio = document.querySelector('input[name="userConsentChoice"]:checked');
+        if (!selectedRadio) return alert("कृपया तीनों विकल्पों में से एक विकल्प चुनें।");
+
+        const remark = document.getElementById('userConsentRemark').value.trim();
+        if (!poll.responses) poll.responses = {};
+        poll.responses[tid] = {
+            teacherId: tid,
+            name: t.name,
+            cat: t.cat,
+            eligibility: t.eligibility || "All",
+            choice: selectedRadio.value,
+            remark,
+            submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        saveAllData();
+        renderUserDemandPollCard();
+        renderAdminDemandPoll();
+        alert(`धन्यवाद ${t.name} जी! आपकी सहमति सफलतापूर्वक दर्ज कर ली गई है।`);
+    }
+
+    function renderUserDemandPollCard() {
+        const card = document.getElementById('userDemandPollCard');
+        if (!card) return;
+        const poll = dutyState.activeDemandPoll;
+        if (!poll || !poll.isOpen) {
+            card.classList.add('hidden');
+            return;
+        }
+        card.classList.remove('hidden');
+
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const myResp = (poll.responses && poll.responses[tid]) ? poll.responses[tid] : null;
+        const badge = document.getElementById('userPollBadge');
+        if (myResp) {
+            badge.className = "verified-badge";
+            badge.innerText = `✔ आपकी सहमति दर्ज (${myResp.submittedAt})`;
+        } else {
+            badge.className = "pending-badge";
+            badge.style.background = "#e65100";
+            badge.innerText = "आपकी सहमति शेष";
+        }
+
+        document.getElementById('userPollDetailsText').innerHTML = `
+            🎯 <strong>परीक्षा:</strong> <span style="color:#4a148c; font-weight:bold;">${poll.title}</span> &nbsp;|&nbsp;
+            📅 <strong>दिनांक:</strong> ${formatDateLong(poll.date)}
+            ${poll.note ? `<br>📝 <strong>निर्देश:</strong> ${poll.note}` : ''}
+        `;
+
+        document.querySelectorAll('input[name="userConsentChoice"]').forEach(r => {
+            r.checked = myResp ? (r.value === myResp.choice) : false;
+        });
+        document.getElementById('userConsentRemark').value = myResp ? (myResp.remark || "") : "";
+    }
+
+    function assignDutyFromConsent(tid, role) {
+        const poll = dutyState.activeDemandPoll;
+        const date = poll ? poll.date : document.getElementById('dutyDate').value;
+        const shift = prompt("किस शिफ्ट में ड्यूटी लगानी है? (Morning / Noon / Evening लिखें):", "Morning");
+        if (!shift) return;
+        const normShift = normalizeShiftName(shift);
+        if (!shifts.includes(normShift)) return alert("कृपया Morning, Noon या Evening लिखें।");
+
+        const t = teachers.find(x => x.id === tid);
+        if (!t) return;
+        if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === normShift)) {
+            return alert(`${t.name} की ड्यूटी पहले से ही ${normShift} शिफ्ट में लगी हुई है।`);
+        }
+
+        const title = poll ? poll.title : getCurrentTypedOrActiveTitle();
+        document.getElementById('dutyDate').value = date;
+        dutyState.activeExamTitle = title;
+        dutyState.examTitlesByDate[date] = title;
+        updateExamTitleBannerUI();
+
+        addDutyRecord(date, t, normShift, role, "", title);
+        saveAllData();
+        renderDutyTable();
+        renderMasterList();
+        renderAdminDemandPoll();
+        alert(`${t.name} की ड्यूटी (${role} | ${normShift}) दिनांक ${formatDateLong(date)} में लगा दी गई है!`);
+    }
+
+    function autoAllotWillingTeachers() {
+        const poll = dutyState.activeDemandPoll;
+        if (!poll || !poll.responses) return alert("अभी कोई सहमति प्रतिक्रिया उपलब्ध नहीं है।");
+        const willingList = Object.values(poll.responses).filter(r => r.choice === "Yes_Definitely");
+        if (willingList.length === 0) return alert("'हाँ, ज़रूर ड्यूटी करूँगा' विकल्प चुनने वाले अभी 0 सदस्य हैं।");
+
+        const shift = prompt(`'ज़रूर ड्यूटी करूँगा' चुनने वाले ${willingList.length} सदस्यों को किस शिफ्ट में लगाना है? (Morning / Noon / Evening):`, "Morning");
+        if (!shift) return;
+        const normShift = normalizeShiftName(shift);
+        if (!shifts.includes(normShift)) return alert("कृपया Morning, Noon या Evening लिखें।");
+
+        const date = poll.date;
+        const title = poll.title;
+        document.getElementById('dutyDate').value = date;
+        dutyState.activeExamTitle = title;
+        dutyState.examTitlesByDate[date] = title;
+        updateExamTitleBannerUI();
+
+        let addedCount = 0;
+        willingList.forEach(r => {
+            const t = teachers.find(x => x.id === r.teacherId);
+            if (!t) return;
+            if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === t.id && normalizeShiftName(d.shift) === normShift)) return;
+            const role = (t.eligibility === "AS_Only") ? "Assistant Superintendent (AS)" : "Invigilator";
+            addDutyRecord(date, t, normShift, role, "", title);
+            addedCount++;
+        });
+
+        saveAllData();
+        renderDutyTable();
+        renderMasterList();
+        alert(`${addedCount} इच्छुक सदस्यों की ड्यूटी दिनांक ${formatDateLong(date)} (${normShift} शिफ्ट) में लगा दी गई है!`);
+    }
+
+    function renderAdminDemandPoll() {
+        const poll = dutyState.activeDemandPoll;
+        const badge = document.getElementById('demandPollStatusBadge');
+        const box = document.getElementById('adminPollResultsContainer');
+        if (!box) return;
+
+        if (!poll) {
+            badge.innerText = "कोई सक्रिय आमंत्रण नहीं";
+            badge.style.background = "#757575";
+            box.innerHTML = `<small style="color:#666;">अभी तक कोई सहमति आमंत्रण जारी नहीं किया गया है। ऊपर परीक्षा का नाम व दिनांक भरकर '📢 सहमति मांगें' दबाएं।</small>`;
+            return;
+        }
+
+        document.getElementById('pollExamTitleInput').value = poll.title || "";
+        document.getElementById('pollExamDateInput').value = poll.date || "";
+        document.getElementById('pollExamNoteInput').value = poll.note || "";
+
+        badge.innerText = poll.isOpen ? `🟢 खुला आमंत्रण (${formatDateLong(poll.date)})` : `🔒 बंद आमंत्रण`;
+        badge.style.background = poll.isOpen ? "#2e7d32" : "#c62828";
+
+        const allRes = Object.values(poll.responses || {});
+        const yesList = allRes.filter(r => r.choice === "Yes_Definitely");
+        const maybeList = allRes.filter(r => r.choice === "If_Needed");
+        const noList = allRes.filter(r => r.choice === "Not_Willing");
+        const respondedIds = new Set(allRes.map(r => r.teacherId));
+        const pendingList = teachers.filter(t => !respondedIds.has(t.id));
+
+        const renderChipList = (arr, allowDirectAdd) => {
+            if (arr.length === 0) return `<small style="color:#777;">कोई नहीं</small>`;
+            return arr.map(r => `
+                <div style="border-bottom:1px dashed #ddd; padding:4px 0; font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                    <div>
+                        <strong>${r.name}</strong> <small>(${r.cat === 'Permanent' ? 'Perm' : (r.cat === 'Self-Finance' ? 'SF' : 'Ext')})</small>
+                        ${r.remark ? `<br><small style="color:#555;">💬 "${r.remark}"</small>` : ''}
+                    </div>
+                    ${allowDirectAdd ? `<div style="display:flex; gap:3px;">
+                        <button class="mini-alert-btn mini-wa" onclick="assignDutyFromConsent(${r.teacherId}, 'Invigilator')">+Inv</button>
+                        <button class="mini-alert-btn mini-sms" onclick="assignDutyFromConsent(${r.teacherId}, 'Assistant Superintendent (AS)')">+AS</button>
+                    </div>` : ''}
+                </div>
+            `).join('');
+        };
+
+        box.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e0e0e0; padding-bottom:6px; margin-bottom:8px;">
+                <div>
+                    <strong style="color:#4a148c; font-size:14px;">📌 ${poll.title}</strong> — दिनांक: <b>${formatDateLong(poll.date)}</b>
+                    <small style="color:#555;">(कुल उत्तर: ${allRes.length} / ${teachers.length} | प्रतीक्षारत: ${pendingList.length})</small>
+                </div>
+                ${yesList.length > 0 ? `<button class="btn-success" style="width:auto; padding:6px 12px; font-size:12px;" onclick="autoAllotWillingTeachers()">⚡ 'ज़रूर करेंगे' (${yesList.length}) की ड्यूटी लगाएं</button>` : ''}
+            </div>
+            <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-bottom:0;">
+                <div style="background:#e8f5e9; border:1px solid #a5d6a7; border-radius:6px; padding:8px;">
+                    <strong style="color:#1b5e20; font-size:13px;">1. ✅ ज़रूर ड्यूटी करेंगे (${yesList.length})</strong>
+                    <div style="margin-top:5px;">${renderChipList(yesList, true)}</div>
+                </div>
+                <div style="background:#fff3e0; border:1px solid #ffcc80; border-radius:6px; padding:8px;">
+                    <strong style="color:#e65100; font-size:13px;">2. ⚖️ आवश्यकता पड़ने पर (${maybeList.length})</strong>
+                    <div style="margin-top:5px;">${renderChipList(maybeList, true)}</div>
+                </div>
+                <div style="background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:8px;">
+                    <strong style="color:#b71c1c; font-size:13px;">3. ❌ नहीं करना चाहते (${noList.length})</strong>
+                    <div style="margin-top:5px;">${renderChipList(noList, false)}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function getExamTitleForDate(date) {
+        ensureDutyStateFields();
+        const inputVal = document.getElementById('adminCustomExamTitle') ? document.getElementById('adminCustomExamTitle').value.trim() : "";
+        if (date && dutyState.examTitlesByDate[date]) return dutyState.examTitlesByDate[date];
+        if (inputVal) return inputVal;
+        return dutyState.activeExamTitle || "परीक्षा ड्यूटी चार्ट";
+    }
+
+    function getCurrentTypedOrActiveTitle() {
+        const inputEl = document.getElementById('adminCustomExamTitle');
+        const val = inputEl ? inputEl.value.trim() : "";
+        return val || dutyState.activeExamTitle || "परीक्षा ड्यूटी चार्ट";
+    }
+
+    function saveCustomExamTitle() {
+        const date = document.getElementById('dutyDate').value;
+        const customTitle = document.getElementById('adminCustomExamTitle').value.trim();
+        if (!customTitle) return alert("कृपया ड्यूटी के ऊपर दिखने वाला परीक्षा का शीर्षक लिखें।");
+
+        dutyState.activeExamTitle = customTitle;
+        if (date) {
+            dutyState.examTitlesByDate[date] = customTitle;
+            dutyState.currentDuties.forEach(d => {
+                if (d.date === date) d.examTitle = customTitle;
+            });
+        }
+        updateExamTitleBannerUI();
+        saveAllData();
+        renderDutyTable();
+        if (authenticatedSSSession) renderSSPanel();
+        if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDashboard();
+        alert(`शीर्षक "${customTitle}" सुरक्षित कर दिया गया है! अब यह सभी की ड्यूटी के ऊपर दिखाई देगा।`);
+    }
+
+    function updateExamTitleBannerUI() {
+        const date = document.getElementById('dutyDate') ? document.getElementById('dutyDate').value : "";
+        const title = getExamTitleForDate(date);
+        const bannerSpan = document.getElementById('globalExamTitleBanner');
+        if (bannerSpan) bannerSpan.innerText = title;
+        const inputEl = document.getElementById('adminCustomExamTitle');
+        if (inputEl && document.activeElement !== inputEl) {
+            inputEl.value = title;
+        }
     }
 
     function getTStats(tid) {
-        const b = getBucket();
-        if (!b.teacherStats[tid]) {
-            b.teacherStats[tid] = {
+        ensureDutyStateFields();
+        if (!dutyState.teacherStats[tid]) {
+            dutyState.teacherStats[tid] = {
                 totalAllotted: 0,
                 duties: 0,
                 asDuties: 0,
@@ -918,7 +1308,7 @@
                 shiftCounts: { "Morning": 0, "Noon": 0, "Evening": 0 }
             };
         }
-        return b.teacherStats[tid];
+        return dutyState.teacherStats[tid];
     }
 
     let activePrincipalApp = null;
@@ -928,25 +1318,21 @@
     let activeSpeechRec = null;
     let activeSpeechTargetId = null;
 
-    document.getElementById('dutyDate').valueAsDate = new Date();
-    document.getElementById('ssLoginDate').valueAsDate = new Date();
-    document.getElementById('leaveDate').valueAsDate = new Date();
-
     // --- व्यक्तिगत ड्यूटी सूचना (WhatsApp, Email, SMS) बिल्डर एवं सेंडर ---
-    function buildPersonalDutyNotice(teacher, date, shift, role) {
-        const ex = getCurrentExamObj();
-        const b = getBucket();
+    function buildPersonalDutyNotice(teacher, date, shift, role, customExamTitle = "") {
+        const examTitle = customExamTitle || getExamTitleForDate(date);
         const sName = normalizeShiftName(shift);
-        const timing = b.shiftTimings[sName] || "";
-        const ssMap = b.shiftInchargesByDate[date] || {};
+        const timing = dutyState.shiftTimings[sName] || "";
+        const ssMap = dutyState.shiftInchargesByDate[date] || {};
         const ssName = ssMap[sName] || "निर्धारित";
         const fDate = formatDateLong(date);
 
-        const subject = `परीक्षा ड्यूटी सूचना: ${ex.short} | ${fDate} (${sName} Shift)`;
+        const subject = `${examTitle} | ड्यूटी सूचना: ${fDate} (${sName} Shift)`;
         const bodyLines = [
             `नमस्कार ${teacher.name} जी,`,
             ``,
-            `आपको *J.S. Hindu P.G. College, Amroha* में आयोजित *${ex.title}* में परीक्षा ड्यूटी आवंटित की गई है। विवरण निम्नवत है:`,
+            `📌 *${examTitle}*`,
+            `आपको *J.S. Hindu P.G. College, Amroha* में उपरोक्त परीक्षा हेतु ड्यूटी आवंटित की गई है। विवरण निम्नवत है:`,
             ``,
             `📅 *दिनांक (Date):* ${fDate}`,
             `🕒 *शिफ्ट (Shift):* ${sName} (${timing})`,
@@ -965,45 +1351,44 @@
         };
     }
 
-    function sendIndividualDutyWhatsApp(teacherId, date, shift, role) {
+    function sendIndividualDutyWhatsApp(teacherId, date, shift, role, examTitle = "") {
         const t = teachers.find(x => x.id === teacherId);
         if (!t) return;
         const waNum = sanitizePhone10(t.whatsapp || t.mobile);
         if (!waNum) {
             return alert(`${t.name} का व्हाट्सएप नंबर अभी दर्ज नहीं है। कृपया पहले शिक्षक प्रोफ़ाइल में WhatsApp नंबर सबमिट करवाएं।`);
         }
-        const notice = buildPersonalDutyNotice(t, date, shift, role);
+        const notice = buildPersonalDutyNotice(t, date, shift, role, examTitle);
         const url = `https://api.whatsapp.com/send?phone=91${waNum}&text=${encodeURIComponent(notice.textWithBold)}`;
         window.open(url, '_blank');
     }
 
-    function sendIndividualDutyEmail(teacherId, date, shift, role) {
+    function sendIndividualDutyEmail(teacherId, date, shift, role, examTitle = "") {
         const t = teachers.find(x => x.id === teacherId);
         if (!t) return;
         if (!isValidEmail(t.email)) {
             return alert(`${t.name} की ईमेल आईडी अभी दर्ज नहीं है। कृपया पहले शिक्षक प्रोफ़ाइल में Email ID सबमिट करवाएं।`);
         }
-        const notice = buildPersonalDutyNotice(t, date, shift, role);
+        const notice = buildPersonalDutyNotice(t, date, shift, role, examTitle);
         const mailtoUrl = `mailto:${encodeURIComponent(t.email.trim())}?subject=${encodeURIComponent(notice.subject)}&body=${encodeURIComponent(notice.plainText)}`;
         window.open(mailtoUrl, '_blank');
     }
 
-    function sendIndividualDutySMS(teacherId, date, shift, role) {
+    function sendIndividualDutySMS(teacherId, date, shift, role, examTitle = "") {
         const t = teachers.find(x => x.id === teacherId);
         if (!t) return;
         const mobNum = sanitizePhone10(t.mobile || t.whatsapp);
         if (!mobNum) {
             return alert(`${t.name} का मोबाइल नंबर अभी दर्ज नहीं है। कृपया पहले मोबाइल नंबर सबमिट करवाएं।`);
         }
-        const notice = buildPersonalDutyNotice(t, date, shift, role);
+        const notice = buildPersonalDutyNotice(t, date, shift, role, examTitle);
         const smsUrl = `sms:+91${mobNum}?body=${encodeURIComponent(notice.plainText)}`;
         window.open(smsUrl, '_blank');
     }
 
     function sendBulkEmailAllotted() {
-        const b = getBucket();
         const date = document.getElementById('dutyDate').value;
-        const dutiesToday = b.currentDuties.filter(d => d.date === date);
+        const dutiesToday = dutyState.currentDuties.filter(d => d.date === date);
         if (dutiesToday.length === 0) return alert("इस दिनांक के लिए कोई ड्यूटी आवंटित नहीं है।");
 
         const emails = [];
@@ -1018,21 +1403,20 @@
             return alert("आवंटित शिक्षकों में से किसी की भी Email ID दर्ज नहीं है।");
         }
 
-        const ex = getCurrentExamObj();
+        const examTitle = getExamTitleForDate(date);
         const fDate = formatDateLong(date);
         const slipText = buildWhatsAppDutyText(date, "ALL") || "";
         const plainSlip = slipText.replace(/\*/g, "");
-        const subject = `${ex.title} — दिनांक ${fDate} की परीक्षा ड्यूटी सूचना`;
+        const subject = `${examTitle} — दिनांक ${fDate} की परीक्षा ड्यूटी सूचना`;
         window.open(`mailto:?bcc=${encodeURIComponent(emails.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainSlip)}`, '_blank');
     }
 
     function renderDutyDispatchPanel(date) {
-        const b = getBucket();
         const box = document.getElementById('dutyDispatchCenter');
         const listEl = document.getElementById('dutyDispatchList');
         if (!box || !listEl) return;
 
-        const dutiesForDate = b.currentDuties.filter(d => d.date === date);
+        const dutiesForDate = dutyState.currentDuties.filter(d => d.date === date);
         if (dutiesForDate.length === 0) {
             box.classList.add('hidden');
             return;
@@ -1045,19 +1429,21 @@
             const hasMail = isValidEmail(t.email);
             const hasMob = Boolean(sanitizePhone10(t.mobile || t.whatsapp));
             const sName = normalizeShiftName(d.shift);
+            const dTitle = (d.examTitle || getExamTitleForDate(d.date)).replace(/'/g, "\\'");
 
             return `
                 <div style="background:#fff; border:1px solid #c5cae9; padding:6px 10px; border-radius:6px; margin-bottom:5px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
                     <div>
+                        <small style="color:#e65100; font-weight:bold;">📌 ${d.examTitle || getExamTitleForDate(d.date)}</small><br>
                         <strong>${d.name}</strong> <small style="color:#4a148c;">(${sName} | ${d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</small><br>
                         <small style="color:#555;">
                             📱 ${t.mobile || 'नहीं'} | 💬 ${t.whatsapp || 'नहीं'} | ✉️ ${t.email || 'नहीं'}
                         </small>
                     </div>
                     <div class="alert-btn-row" style="margin-top:0;">
-                        <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">💬 WhatsApp भेजें</button>
-                        <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">✉️ Email भेजें</button>
-                        <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">📱 SMS भेजें</button>
+                        <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${dTitle}')">💬 WhatsApp भेजें</button>
+                        <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${dTitle}')">✉️ Email भेजें</button>
+                        <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${dTitle}')">📱 SMS भेजें</button>
                     </div>
                 </div>
             `;
@@ -1136,7 +1522,7 @@
         recognition.start();
     }
 
-    // --- GOOGLE LOCATION SHARING (Admin, SS और Principal के लिए) ---
+    // --- GOOGLE LOCATION SHARING ---
     function captureGeoPosition() {
         return new Promise((resolve, reject) => {
             if (!navigator.geolocation) {
@@ -1169,19 +1555,19 @@
 
         try {
             const loc = await captureGeoPosition();
-            const b = getBucket();
             const today = getTodayIsoDate();
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            const todayDuty = b.currentDuties.find(d => d.date === today && d.teacherId === tid);
+            const todayDuty = dutyState.currentDuties.find(d => d.date === today && d.teacherId === tid);
             const roleLabel = todayDuty ? todayDuty.dutyRole : (t.eligibility === "SS_Only" ? "Senior Superintendent (SS)" : (t.eligibility === "AS_Only" ? "Assistant Superintendent (AS)" : "Teacher / Invigilator"));
             const shiftLabel = todayDuty ? normalizeShiftName(todayDuty.shift) : "General";
+            const examTitle = todayDuty ? (todayDuty.examTitle || getExamTitleForDate(today)) : getExamTitleForDate(today);
 
             if (todayDuty) {
                 todayDuty.liveLocation = { ...loc, sharedAt: timeStr };
             }
 
-            b.locationLogs.unshift({
+            dutyState.locationLogs.unshift({
                 id: "LOC" + Date.now(),
                 date: today,
                 teacherId: tid,
@@ -1206,7 +1592,7 @@
                 const msg = [
                     `📍 *लाइव ड्यूटी Google Location सूचना*`,
                     `🏫 *J.S. Hindu P.G. College, Amroha*`,
-                    `🎯 *परीक्षा:* ${getCurrentExamObj().title}`,
+                    `🎯 *परीक्षा:* ${examTitle}`,
                     `👤 *नाम:* ${t.name} (${roleLabel})`,
                     `📅 *दिनांक व समय:* ${formatDateLong(today)} | ${timeStr}`,
                     `🗺️ *Google Maps Location:* ${loc.mapsUrl}`,
@@ -1228,10 +1614,10 @@
 
         try {
             const loc = await captureGeoPosition();
-            const b = getBucket();
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const examTitle = getExamTitleForDate(date);
 
-            b.locationLogs.unshift({
+            dutyState.locationLogs.unshift({
                 id: "LOC" + Date.now(),
                 date,
                 teacherId: ssId,
@@ -1255,7 +1641,7 @@
                 const msg = [
                     `📍 *Shift In-Charge (SS) लाइव Google Location*`,
                     `🏫 *J.S. Hindu P.G. College, Amroha*`,
-                    `🎯 *परीक्षा:* ${getCurrentExamObj().title}`,
+                    `🎯 *परीक्षा:* ${examTitle}`,
                     `👤 *Senior Superintendent (SS):* ${ssName}`,
                     `📅 *दिनांक व शिफ्ट:* ${formatDateLong(date)} | ${shift} (${timeStr})`,
                     `🗺️ *Google Maps Location:* ${loc.mapsUrl}`,
@@ -1270,12 +1656,11 @@
     }
 
     function renderLocationFeeds() {
-        const b = getBucket();
         const selectedDate = document.getElementById('dutyDate').value;
         const adminListEl = document.getElementById('adminLocationList');
         if (!adminListEl) return;
 
-        const logsForDate = (b.locationLogs || []).filter(l => l.date === selectedDate);
+        const logsForDate = (dutyState.locationLogs || []).filter(l => l.date === selectedDate);
         if (logsForDate.length === 0) {
             adminListEl.innerHTML = `दिनांक ${formatDateLong(selectedDate)} को अभी तक किसी SS, AS या कक्ष निरीक्षक ने अपनी Google Location साझा नहीं की है।`;
             return;
@@ -1287,49 +1672,6 @@
                 <a href="${l.mapsUrl}" target="_blank" style="background:#0277bd; color:#fff; padding:2px 7px; border-radius:5px; text-decoration:none; font-weight:bold;">🗺️ Map खोलें</a>
             </div>
         `).join('');
-    }
-
-    function selectExamMode(examId) {
-        if (!EXAM_MODES[examId]) return;
-        currentExamId = examId;
-        localStorage.setItem('jsh_active_exam_id', currentExamId);
-
-        Object.keys(EXAM_MODES).forEach(k => {
-            const btn = document.getElementById(`examBtn_${k}`);
-            if (btn) btn.classList.toggle('active-exam', k === currentExamId);
-        });
-
-        const ex = getCurrentExamObj();
-        document.getElementById('activeExamBanner').innerHTML =
-            `🎯 वर्तमान सक्रिय परीक्षा पोर्टल: ${ex.icon} ${ex.title} (${ex.short}) — सभी ड्यूटियां, लेजर व रिपोर्ट इसी परीक्षा हेतु स्वतंत्र हैं`;
-
-        document.querySelectorAll('.currentExamInlineName').forEach(el => {
-            el.innerText = ex.title;
-        });
-
-        activePrincipalApp = null;
-        if (document.getElementById('generatedPrincipalAppBox')) {
-            document.getElementById('generatedPrincipalAppBox').classList.add('hidden');
-        }
-        authenticatedSSSession = null;
-        if (document.getElementById('ssAuthenticatedArea')) {
-            document.getElementById('ssAuthenticatedArea').classList.add('hidden');
-        }
-
-        updateDatePreviews();
-        updateShiftTimingUI();
-        initAllDropdowns();
-        onDutyDateChange();
-        renderLocationFeeds();
-        renderGroupsUI();
-        renderSeparationUI();
-        renderMasterList();
-        renderDutyTable();
-        renderLeavesAndCuts();
-        renderAdminSwapApprovals();
-        if (!document.getElementById('userPrivateArea').classList.contains('hidden')) {
-            renderUserDashboard();
-        }
     }
 
     function updateDatePreviews() {
@@ -1378,60 +1720,57 @@
     }
 
     function updateShiftTimingUI() {
-        const st = getBucket().shiftTimings;
+        const st = dutyState.shiftTimings;
         document.getElementById('timeMorningInput').value = st["Morning"] || "";
         document.getElementById('timeNoonInput').value = st["Noon"] || "";
         document.getElementById('timeEveningInput').value = st["Evening"] || "";
 
         document.getElementById('liveTimingDisplay').innerText =
-            `[${getCurrentExamObj().short}] शिफ्ट समय: Morning (${st["Morning"]})  |  Noon (${st["Noon"]})  |  Evening (${st["Evening"]})`;
+            `शिफ्ट समय: Morning (${st["Morning"]})  |  Noon (${st["Noon"]})  |  Evening (${st["Evening"]})`;
 
         const ssSel = document.getElementById('ssShiftFilter').value;
         document.getElementById('ssSelectedShiftTime').innerText = st[ssSel] || '';
     }
 
     function saveShiftTimings() {
-        const b = getBucket();
-        b.shiftTimings = {
+        dutyState.shiftTimings = {
             "Morning": document.getElementById('timeMorningInput').value.trim() || "07:00 AM - 10:00 AM",
             "Noon": document.getElementById('timeNoonInput').value.trim() || "11:00 AM - 02:00 PM",
             "Evening": document.getElementById('timeEveningInput').value.trim() || "03:00 PM - 06:00 PM"
         };
         updateShiftTimingUI();
         saveAllData();
-        alert(`${getCurrentExamObj().title} के लिए तीनों शिफ्टों का नया समय सुरक्षित कर दिया गया है!`);
+        alert("तीनों शिफ्टों का नया समय सुरक्षित कर दिया गया है!");
     }
 
     async function saveAllData() {
-        localStorage.setItem('jsh_teachers_v10', JSON.stringify(teachers));
-        localStorage.setItem('jsh_groups_v10', JSON.stringify(teacherGroups));
-        localStorage.setItem('jsh_sep_rules_v10', JSON.stringify(separationRules));
-        localStorage.setItem('jsh_exam_map_v10', JSON.stringify(examDataMap));
+        localStorage.setItem('jsh_teachers_v12', JSON.stringify(teachers));
+        localStorage.setItem('jsh_groups_v12', JSON.stringify(teacherGroups));
+        localStorage.setItem('jsh_sep_rules_v12', JSON.stringify(separationRules));
+        localStorage.setItem('jsh_duty_state_v12', JSON.stringify(dutyState));
         try {
-            await db.collection('examSystem').doc('masterStateV10').set({
-                teachers, teacherGroups, separationRules, examDataMap, updatedAt: new Date().toISOString()
+            await db.collection('examSystem').doc('masterStateV12').set({
+                teachers, teacherGroups, separationRules, dutyState, updatedAt: new Date().toISOString()
             });
-            document.getElementById('syncStatus').innerText = "🟢 लाइव क्लाउड सिंक सक्रिय (सभी 5 परीक्षाओं का डेटा सुरक्षित - " + new Date().toLocaleTimeString() + ")";
+            document.getElementById('syncStatus').innerText = "🟢 लाइव क्लाउड सिंक सक्रिय (डेटा सुरक्षित - " + new Date().toLocaleTimeString() + ")";
         } catch (err) {
             console.error(err);
             document.getElementById('syncStatus').innerText = "⚠️ क्लाउड सिंक त्रुटि: इंटरनेट जांचें";
         }
     }
 
-    db.collection('examSystem').doc('masterStateV10').onSnapshot(doc => {
+    db.collection('examSystem').doc('masterStateV12').onSnapshot(doc => {
         if (doc.exists) {
             const data = doc.data();
             if (data.teachers) teachers = data.teachers;
             if (data.teacherGroups) teacherGroups = data.teacherGroups;
             if (data.separationRules) separationRules = data.separationRules;
-            if (data.examDataMap) {
-                examDataMap = data.examDataMap;
-                Object.keys(EXAM_MODES).forEach(k => {
-                    if (!examDataMap[k]) examDataMap[k] = createEmptyExamBucket();
-                    if (!examDataMap[k].teacherStats) examDataMap[k].teacherStats = {};
-                    if (!examDataMap[k].locationLogs) examDataMap[k].locationLogs = [];
-                });
+            if (data.dutyState) {
+                dutyState = data.dutyState;
+                ensureDutyStateFields();
             }
+            updateExamTitleBannerUI();
+            renderAdminDemandPoll();
             updateDatePreviews(); updateShiftTimingUI(); initAllDropdowns(); renderLocationFeeds(); renderGroupsUI(); renderSeparationUI(); renderMasterList(); renderDutyTable(); renderLeavesAndCuts(); renderAdminSwapApprovals();
             if (authenticatedSSSession) renderSSPanel();
             if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDashboard();
@@ -1450,10 +1789,11 @@
         document.getElementById('btnAdminView').classList.toggle('active-role', role === 'admin');
         document.getElementById('btnSSView').classList.toggle('active-role', role === 'ss');
         document.getElementById('btnUserView').classList.toggle('active-role', role === 'user');
+        updateExamTitleBannerUI();
         updateDatePreviews();
         updateShiftTimingUI();
         initAllDropdowns();
-        if (role === 'admin') { renderLocationFeeds(); renderGroupsUI(); renderSeparationUI(); renderDutyTable(); renderLeavesAndCuts(); renderMasterList(); renderAdminSwapApprovals(); }
+        if (role === 'admin') { renderAdminDemandPoll(); renderLocationFeeds(); renderGroupsUI(); renderSeparationUI(); renderDutyTable(); renderLeavesAndCuts(); renderMasterList(); renderAdminSwapApprovals(); }
         if (role === 'ss') resetSSAuth();
         if (role === 'user') resetUserAuth();
     }
@@ -1461,7 +1801,13 @@
     function onDutyDateChange() {
         updateDatePreviews();
         const date = document.getElementById('dutyDate').value;
-        const savedSS = getBucket().shiftInchargesByDate[date];
+        const savedTitle = dutyState.examTitlesByDate[date];
+        if (savedTitle) {
+            document.getElementById('adminCustomExamTitle').value = savedTitle;
+        }
+        updateExamTitleBannerUI();
+
+        const savedSS = dutyState.shiftInchargesByDate[date];
         if (savedSS) {
             if (savedSS["Morning"]) document.getElementById('ssMorning').value = savedSS["Morning"];
             if (savedSS["Noon"]) document.getElementById('ssNoon').value = savedSS["Noon"];
@@ -1473,8 +1819,8 @@
 
     // --- प्राचार्य महोदय के नाम प्रार्थना-पत्र (PDF, JPEG & WhatsApp) ---
     function buildPrincipalApplicationHTML(app) {
-        const examTitle = app.examTitle || getCurrentExamObj().title;
-        const stMap = getBucket().shiftTimings;
+        const examTitle = app.examTitle || getExamTitleForDate(app.date);
+        const stMap = dutyState.shiftTimings;
         const formattedDutyDate = formatDateLong(app.date);
         const formattedAppDate = formatDateLong(app.appliedDate || getTodayIsoDate());
         const shiftText = app.shift === "All Shifts"
@@ -1553,7 +1899,7 @@
         const formattedDate = formatDateLong(app.date).replace(/\s+/g, '_');
         const safeName = app.name.replace(/\s+/g, '_');
         const typeTag = app.type === "DutyRemoval" ? "Duty_Removal_App" : "Leave_App";
-        const fileBase = `${currentExamId}_${typeTag}_${safeName}_${formattedDate}`;
+        const fileBase = `${typeTag}_${safeName}_${formattedDate}`;
 
         const canvas = await generatePrincipalAppCanvas(app);
 
@@ -1578,8 +1924,8 @@
     }
 
     function buildPrincipalAppWhatsAppText(app) {
-        const examTitle = app.examTitle || getCurrentExamObj().title;
-        const stMap = getBucket().shiftTimings;
+        const examTitle = app.examTitle || getExamTitleForDate(app.date);
+        const stMap = dutyState.shiftTimings;
         const formattedDutyDate = formatDateLong(app.date);
         const formattedAppDate = formatDateLong(app.appliedDate || getTodayIsoDate());
         const shiftText = app.shift === "All Shifts"
@@ -1622,7 +1968,7 @@
             try {
                 const canvas = await generatePrincipalAppCanvas(app);
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
-                const file = new File([blob], `${currentExamId}_Principal_Application_${formattedDate}.jpg`, { type: 'image/jpeg' });
+                const file = new File([blob], `Principal_Application_${formattedDate}.jpg`, { type: 'image/jpeg' });
                 if (navigator.canShare({ files: [file] })) {
                     await navigator.share({
                         files: [file],
@@ -1640,11 +1986,10 @@
 
     // --- PDF, JPEG एवं WhatsApp ड्यूटी स्लिप जनरेशन ---
     function buildDutySlipHTML(date, shiftFilter) {
-        const b = getBucket();
-        const ex = getCurrentExamObj();
+        const examTitle = getExamTitleForDate(date);
         const formattedDate = formatDateLong(date);
         const targetShifts = shiftFilter === "ALL" ? shifts : [shiftFilter];
-        const ssMap = b.shiftInchargesByDate[date] || {
+        const ssMap = dutyState.shiftInchargesByDate[date] || {
             "Morning": document.getElementById('ssMorning').value,
             "Noon": document.getElementById('ssNoon').value,
             "Evening": document.getElementById('ssEvening').value
@@ -1652,7 +1997,7 @@
 
         let sectionsHtml = "";
         targetShifts.forEach(sh => {
-            const list = b.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === sh);
+            const list = dutyState.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === sh);
             const ssName = ssMap[sh] || "निर्धारित नहीं";
             const asList = list.filter(d => d.dutyRole.includes("AS"));
             const invList = list.filter(d => !d.dutyRole.includes("AS"));
@@ -1687,7 +2032,7 @@
                     <div style="background:#e8eaf6; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1a237e;">
                         <div>
                             <strong style="color:#1a237e; font-size:15px;">शिफ्ट: ${sh}</strong>
-                            <span style="color:#0d47a1; font-size:13px;">(${b.shiftTimings[sh] || ''})</span>
+                            <span style="color:#0d47a1; font-size:13px;">(${dutyState.shiftTimings[sh] || ''})</span>
                         </div>
                         <div style="font-size:13px;">
                             <strong>Senior Superintendent (SS):</strong> <span style="color:#b71c1c; font-weight:bold;">${ssName}</span>
@@ -1711,7 +2056,7 @@
         return `
             <div style="text-align:center; border-bottom:2px solid #1a237e; padding-bottom:10px;">
                 <h2 style="margin:0; color:#1a237e; font-size:21px; border:none;">J.S. HINDU P.G. COLLEGE, AMROHA</h2>
-                <div style="font-size:15px; font-weight:bold; color:#e65100; margin-top:3px;">${ex.title} (${ex.short}) — परीक्षा ड्यूटी चार्ट</div>
+                <div style="font-size:16px; font-weight:bold; color:#e65100; margin-top:4px;">${examTitle}</div>
                 <div style="margin-top:6px; font-size:14px; background:#fff3e0; display:inline-block; padding:4px 14px; border-radius:15px; border:1px solid #ffb74d;">
                     <strong>परीक्षा दिनांक (Date):</strong> ${formattedDate} &nbsp;|&nbsp; <strong>शिफ्ट:</strong> ${shiftFilter === 'ALL' ? 'सभी शिफ्ट (Morning, Noon & Evening)' : shiftFilter}
                 </div>
@@ -1731,18 +2076,17 @@
     }
 
     async function exportShiftDutySlip(format, customDate = null, customShift = null) {
-        const b = getBucket();
         const date = customDate || document.getElementById('dutyDate').value;
         const shiftFilter = customShift || document.getElementById('exportShiftFilter').value;
         const formattedDate = formatDateLong(date);
 
-        const matching = b.currentDuties.filter(d => d.date === date && (shiftFilter === "ALL" || normalizeShiftName(d.shift) === shiftFilter));
+        const matching = dutyState.currentDuties.filter(d => d.date === date && (shiftFilter === "ALL" || normalizeShiftName(d.shift) === shiftFilter));
         if (matching.length === 0) {
-            return alert(`${getCurrentExamObj().title}: दिनांक ${formattedDate} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
+            return alert(`दिनांक ${formattedDate} (${shiftFilter === 'ALL' ? 'सभी शिफ्ट' : shiftFilter}) के लिए कोई ड्यूटी आवंटित नहीं है।`);
         }
 
         const safeDateFile = formattedDate.replace(/\s+/g, '_');
-        const fileBase = `JSHPGC_${currentExamId}_Duty_${safeDateFile}_${shiftFilter}`;
+        const fileBase = `JSHPGC_Exam_Duty_${safeDateFile}_${shiftFilter}`;
         const canvas = await generateDutyCanvas(date, shiftFilter);
 
         if (format === 'jpeg') {
@@ -1766,11 +2110,10 @@
     }
 
     function buildWhatsAppDutyText(date, shiftFilter) {
-        const b = getBucket();
-        const ex = getCurrentExamObj();
+        const examTitle = getExamTitleForDate(date);
         const formattedDate = formatDateLong(date);
         const targetShifts = shiftFilter === "ALL" ? shifts : [shiftFilter];
-        const ssMap = b.shiftInchargesByDate[date] || {
+        const ssMap = dutyState.shiftInchargesByDate[date] || {
             "Morning": document.getElementById('ssMorning').value,
             "Noon": document.getElementById('ssNoon').value,
             "Evening": document.getElementById('ssEvening').value
@@ -1778,18 +2121,17 @@
 
         let lines = [
             `*J.S. HINDU P.G. COLLEGE, AMROHA*`,
-            `🎯 *${ex.title}*`,
-            `📋 *परीक्षा ड्यूटी सूचना (Exam Duty List)*`,
+            `🎯 *${examTitle}*`,
             `📅 *दिनांक:* ${formattedDate}`,
             `----------------------------------`
         ];
 
         let hasAny = false;
         targetShifts.forEach(sh => {
-            const list = b.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === sh);
+            const list = dutyState.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === sh);
             if (list.length === 0) return;
             hasAny = true;
-            lines.push(`🕒 *शिफ्ट: ${sh}* (${b.shiftTimings[sh] || ''})`);
+            lines.push(`🕒 *शिफ्ट: ${sh}* (${dutyState.shiftTimings[sh] || ''})`);
             lines.push(`👤 *SS (सीनियर सुपरिटेंडेंट):* ${ssMap[sh] || '-'}`);
 
             const asList = list.filter(d => d.dutyRole.includes("AS"));
@@ -1822,11 +2164,11 @@
                 const safeDateFile = formattedDate.replace(/\s+/g, '_');
                 const canvas = await generateDutyCanvas(date, shiftFilter);
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
-                const file = new File([blob], `JSHPGC_${currentExamId}_Duty_${safeDateFile}_${shiftFilter}.jpg`, { type: 'image/jpeg' });
+                const file = new File([blob], `JSHPGC_Duty_${safeDateFile}_${shiftFilter}.jpg`, { type: 'image/jpeg' });
                 if (navigator.canShare({ files: [file] })) {
                     await navigator.share({
                         files: [file],
-                        title: `${getCurrentExamObj().short} Duty ${formattedDate} (${shiftFilter})`,
+                        title: `Exam Duty ${formattedDate} (${shiftFilter})`,
                         text: text
                     });
                     return;
@@ -1900,7 +2242,7 @@
         alert(`${t.name} का संपर्क विवरण अपडेट कर दिया गया है!`);
     }
 
-    // --- ग्रुप / टीम प्रबंधन (COHORT GROUP BUILDER — साथ रखने हेतु) ---
+    // --- ग्रुप / टीम प्रबंधन ---
     function renderGroupsUI() {
         const selectorBox = document.getElementById('groupMemberSelector');
         if (selectorBox) {
@@ -1976,7 +2318,7 @@
         renderMasterList();
     }
 
-    // --- पृथक ड्यूटी नियम (SEPARATION RULES — अलग-अलग शिफ्ट में रखने हेतु) ---
+    // --- पृथक ड्यूटी नियम ---
     function renderSeparationUI() {
         const typeEl = document.getElementById('sepRuleType');
         const headingEl = document.getElementById('sepSelectorHeading');
@@ -2194,11 +2536,10 @@
     }
 
     function pickFairShift(teacher, currentShiftLoad, role, date) {
-        const b = getBucket();
         const st = getTStats(teacher.id);
         if (!st.shiftCounts) st.shiftCounts = { "Morning": 0, "Noon": 0, "Evening": 0 };
 
-        const conflictFreeShifts = shifts.filter(s => !getSeparationConflict(teacher.id, role, s, date, b.currentDuties));
+        const conflictFreeShifts = shifts.filter(s => !getSeparationConflict(teacher.id, role, s, date, dutyState.currentDuties));
         const candidateShifts = conflictFreeShifts.length > 0 ? conflictFreeShifts : shifts;
 
         if (teacher.honorPref) {
@@ -2220,18 +2561,19 @@
         }
     }
 
-    function addDutyRecord(date, teacher, shift, role, groupTag = "") {
-        const b = getBucket();
+    function addDutyRecord(date, teacher, shift, role, groupTag = "", customExamTitle = "") {
         const st = getTStats(teacher.id);
         shift = normalizeShiftName(shift);
+        const titleToUse = customExamTitle || getCurrentTypedOrActiveTitle();
         st.totalAllotted = (st.totalAllotted || 0) + 1;
         st.duties++;
         if (role.includes("AS")) st.asDuties++;
         if (!st.shiftCounts) st.shiftCounts = { "Morning": 0, "Noon": 0, "Evening": 0 };
         st.shiftCounts[shift] = (st.shiftCounts[shift] || 0) + 1;
 
-        b.currentDuties.push({
+        dutyState.currentDuties.push({
             dutyId: "D" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+            examTitle: titleToUse,
             date, teacherId: teacher.id, name: teacher.name, gender: teacher.gender, cat: teacher.cat, dutyRole: role,
             shift, groupTag: groupTag || getTeacherGroupName(teacher.id),
             attendanceStatus: "Pending",
@@ -2242,16 +2584,21 @@
     }
 
     function generateDuties() {
-        const b = getBucket();
         const date = document.getElementById('dutyDate').value;
         const formattedDate = formatDateLong(date);
-        b.shiftInchargesByDate[date] = {
+        const customTitle = getCurrentTypedOrActiveTitle();
+
+        dutyState.activeExamTitle = customTitle;
+        dutyState.examTitlesByDate[date] = customTitle;
+        updateExamTitleBannerUI();
+
+        dutyState.shiftInchargesByDate[date] = {
             "Morning": document.getElementById('ssMorning').value,
             "Noon": document.getElementById('ssNoon').value,
             "Evening": document.getElementById('ssEvening').value
         };
 
-        b.currentDuties.filter(d => d.date === date).forEach(oldD => {
+        dutyState.currentDuties.filter(d => d.date === date).forEach(oldD => {
             let st = getTStats(oldD.teacherId);
             let sName = normalizeShiftName(oldD.shift);
             if (st) {
@@ -2263,7 +2610,7 @@
                 if (st.shiftCounts && st.shiftCounts[sName] > 0) st.shiftCounts[sName]--;
             }
         });
-        b.currentDuties = b.currentDuties.filter(d => d.date !== date);
+        dutyState.currentDuties = dutyState.currentDuties.filter(d => d.date !== date);
 
         let assignedTeacherIds = new Set();
         let shiftLoad = { "Morning": 0, "Noon": 0, "Evening": 0 };
@@ -2290,7 +2637,7 @@
             if (t) {
                 shiftLoad[item.shift]++;
                 assignedTeacherIds.add(t.id);
-                addDutyRecord(date, t, item.shift, "Assistant Superintendent (AS)");
+                addDutyRecord(date, t, item.shift, "Assistant Superintendent (AS)", "", customTitle);
             }
         });
 
@@ -2299,13 +2646,13 @@
         teacherGroups.forEach(grp => {
             const activeMembers = grp.memberIds
                 .map(id => teachers.find(t => t.id === id))
-                .filter(t => t && !assignedTeacherIds.has(t.id) && !b.leaves.some(l => l.teacherId === t.id && l.date === date));
+                .filter(t => t && !assignedTeacherIds.has(t.id) && !dutyState.leaves.some(l => l.teacherId === t.id && l.date === date));
 
             if (activeMembers.length < 2) return;
 
             let targetShift = grp.prefShift !== "Auto" ? grp.prefShift : "";
             shifts.forEach(s => {
-                if (activeMembers.some(m => m.name === b.shiftInchargesByDate[date][s])) targetShift = s;
+                if (activeMembers.some(m => m.name === dutyState.shiftInchargesByDate[date][s])) targetShift = s;
             });
             if (!targetShift) {
                 targetShift = shifts.reduce((best, curr) => shiftLoad[curr] < shiftLoad[best] ? curr : best, shifts[0]);
@@ -2315,7 +2662,7 @@
             let memberPlans = [];
 
             activeMembers.forEach(m => {
-                if (m.name === b.shiftInchargesByDate[date][targetShift]) return;
+                if (m.name === dutyState.shiftInchargesByDate[date][targetShift]) return;
                 const mStats = getTStats(m.id);
 
                 let role = (m.eligibility === "AS_Only" || (m.cat === "Permanent" && m.eligibility === "All" && remainingDemand["AS_" + m.gender] > 0))
@@ -2339,7 +2686,7 @@
 
             let allowGroupOverride = true;
             if (minorViolations.length > 0) {
-                const msg = `⚠️ नियम-छूट पूर्व अनुमति (${getCurrentExamObj().short})\n\n` +
+                const msg = `⚠️ नियम-छूट पूर्व अनुमति\n\n` +
                     `ग्रुप "${grp.groupName}" के सभी सदस्यों को एक साथ "${targetShift}" शिफ्ट में लगाने के लिए निम्नलिखित सामान्य नियमों में आंशिक छूट आवश्यक है:\n\n` +
                     minorViolations.slice(0, 6).join("\n") +
                     `\n\nक्या आप इस आंशिक नियम-अवहेलना की अनुमति देते हैं ताकि यह ग्रुप एक साथ रह सके?`;
@@ -2351,7 +2698,7 @@
                     shiftLoad[targetShift]++;
                     assignedTeacherIds.add(plan.teacher.id);
                     if (remainingDemand[plan.bucketKey] > 0) remainingDemand[plan.bucketKey]--;
-                    addDutyRecord(date, plan.teacher, targetShift, plan.role, grp.groupName);
+                    addDutyRecord(date, plan.teacher, targetShift, plan.role, grp.groupName, customTitle);
                 });
             } else {
                 memberPlans.forEach(plan => {
@@ -2364,7 +2711,7 @@
                         shiftLoad[targetShift]++;
                         assignedTeacherIds.add(m.id);
                         remainingDemand[plan.bucketKey]--;
-                        addDutyRecord(date, m, targetShift, plan.role, grp.groupName);
+                        addDutyRecord(date, m, targetShift, plan.role, grp.groupName, customTitle);
                     }
                 });
             }
@@ -2385,7 +2732,7 @@
             if (spec.count <= 0) return;
             let eligible = teachers.filter(t => {
                 if (assignedTeacherIds.has(t.id)) return false;
-                if (b.leaves.some(l => l.teacherId === t.id && l.date === date)) return false;
+                if (dutyState.leaves.some(l => l.teacherId === t.id && l.date === date)) return false;
                 if (t.gender !== spec.gender) return false;
                 if (spec.role.includes("AS")) return (t.cat === "Permanent" || t.eligibility === "AS_Only") && t.eligibility !== "Inv_Only";
                 return t.cat === spec.cat && t.eligibility !== "SS_Only";
@@ -2400,11 +2747,11 @@
             for (const t of eligible) {
                 if (selectedCount >= spec.count) break;
                 let assignedShift = pickFairShift(t, shiftLoad, spec.role, date);
-                const conflict = getSeparationConflict(t.id, spec.role, assignedShift, date, b.currentDuties);
+                const conflict = getSeparationConflict(t.id, spec.role, assignedShift, date, dutyState.currentDuties);
 
                 if (conflict) {
                     const allowSepOverride = confirm(
-                        `⚠️ पृथक ड्यूटी नियम चेतावनी (${getCurrentExamObj().short})\n\n` +
+                        `⚠️ पृथक ड्यूटी नियम चेतावनी\n\n` +
                         `${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है कि इनकी एक साथ ड्यूटी न लगे।\n` +
                         `अन्य शिफ्ट उपलब्ध न होने के कारण दोनों की ड्यूटी "${assignedShift}" शिफ्ट में लग रही है।\n\n` +
                         `क्या आप अपवाद स्वरूप इनकी ड्यूटी एक साथ लगाने की अनुमति देते हैं?`
@@ -2414,7 +2761,7 @@
 
                 shiftLoad[assignedShift]++;
                 assignedTeacherIds.add(t.id);
-                addDutyRecord(date, t, assignedShift, spec.role);
+                addDutyRecord(date, t, assignedShift, spec.role, "", customTitle);
                 selectedCount++;
             }
         });
@@ -2422,37 +2769,40 @@
         saveAllData(); renderDutyTable(); renderMasterList();
         const dispatchEl = document.getElementById('dutyDispatchCenter');
         if (dispatchEl) dispatchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        alert(`${getCurrentExamObj().title} — दिनांक ${formattedDate} के लिए ड्यूटियां सुरक्षित कर दी गई हैं! नीचे "ड्यूटी सूचना प्रेषण केंद्र" से प्रत्येक शिक्षक के WhatsApp, Email और SMS पर संदेश भेजें।`);
+        alert(`"${customTitle}" — दिनांक ${formattedDate} के लिए ड्यूटियां सुरक्षित कर दी गई हैं!`);
     }
 
     function adminAddManualDuty() {
-        const b = getBucket();
         const date = document.getElementById('dutyDate').value;
         const tid = parseInt(document.getElementById('adminQuickTeacher').value);
         const shift = document.getElementById('adminQuickShift').value;
         const role = document.getElementById('adminQuickRole').value;
         const t = teachers.find(x => x.id === tid);
         if (!t) return;
-        if (b.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
+        if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
             return alert(`${t.name} की ड्यूटी पहले से ही ${shift} शिफ्ट में लगी हुई है।`);
         }
 
-        const conflict = getSeparationConflict(tid, role, shift, date, b.currentDuties);
+        const conflict = getSeparationConflict(tid, role, shift, date, dutyState.currentDuties);
         if (conflict) {
             if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${shift} शिफ्ट में साथ लगाना चाहते हैं?`)) {
                 return;
             }
         }
 
-        addDutyRecord(date, t, shift, role);
+        const customTitle = getCurrentTypedOrActiveTitle();
+        dutyState.activeExamTitle = customTitle;
+        dutyState.examTitlesByDate[date] = customTitle;
+        updateExamTitleBannerUI();
+
+        addDutyRecord(date, t, shift, role, "", customTitle);
         saveAllData(); renderDutyTable(); renderMasterList();
         if (confirm(`${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।\n\nक्या आप अभी सीधे ${t.name} के WhatsApp पर ड्यूटी सूचना भेजना चाहते हैं?`)) {
-            sendIndividualDutyWhatsApp(tid, date, shift, role);
+            sendIndividualDutyWhatsApp(tid, date, shift, role, customTitle);
         }
     }
 
     function renderDutyTable() {
-        const b = getBucket();
         const date = document.getElementById('dutyDate').value;
         const formattedDate = formatDateLong(date);
         const shiftFilter = document.getElementById('exportShiftFilter') ? document.getElementById('exportShiftFilter').value : "ALL";
@@ -2461,8 +2811,8 @@
 
         renderDutyDispatchPanel(date);
 
-        const lateList = b.currentDuties.filter(d => d.date === date && (d.attendanceStatus === "Late" || d.isLate));
-        const absentList = b.currentDuties.filter(d => d.date === date && d.attendanceStatus === "Absent");
+        const lateList = dutyState.currentDuties.filter(d => d.date === date && (d.attendanceStatus === "Late" || d.isLate));
+        const absentList = dutyState.currentDuties.filter(d => d.date === date && d.attendanceStatus === "Absent");
         const bannerText = document.getElementById('todayLateSummaryText');
 
         let summaryParts = [];
@@ -2474,9 +2824,9 @@
             summaryParts.push(`<span style="color:#b71c1c; font-weight:bold;">❌ अनुपस्थित (${absentList.length}):</span> ` +
                 absentList.map(d => `<span class="absent-badge">${d.name} (${normalizeShiftName(d.shift)})</span>`).join(' '));
         }
-        bannerText.innerHTML = summaryParts.length ? summaryParts.join(" &nbsp;|&nbsp; ") : `${getCurrentExamObj().title}: दिनांक ${formattedDate} को अभी तक कोई विलंब या अनुपस्थिति दर्ज नहीं की गई है।`;
+        bannerText.innerHTML = summaryParts.length ? summaryParts.join(" &nbsp;|&nbsp; ") : `दिनांक ${formattedDate} को अभी तक कोई विलंब या अनुपस्थिति दर्ज नहीं की गई है।`;
 
-        b.currentDuties.forEach((d, index) => {
+        dutyState.currentDuties.forEach((d, index) => {
             if (d.date !== date) return;
             let sName = normalizeShiftName(d.shift);
             if (shiftFilter !== "ALL" && sName !== shiftFilter) return;
@@ -2485,6 +2835,8 @@
             const hasWA = Boolean(sanitizePhone10(t.whatsapp || t.mobile));
             const hasMail = isValidEmail(t.email);
             const hasMob = Boolean(sanitizePhone10(t.mobile || t.whatsapp));
+            const dTitle = d.examTitle || getExamTitleForDate(d.date);
+            const safeTitleArg = dTitle.replace(/'/g, "\\'");
 
             let genBadge = d.gender === 'Female' ? `<span class="badge g-f">स्त्री</span>` : `<span class="badge g-m">पुरुष</span>`;
             let grpName = d.groupTag || getTeacherGroupName(d.teacherId);
@@ -2506,6 +2858,7 @@
             tbody.innerHTML += `
                 <tr style="${st === 'Absent' ? 'background:#ffebee;' : (st === 'Late' ? 'background:#fff8f6;' : '')}">
                     <td>
+                        <div class="duty-exam-ribbon">📌 ${dTitle}</div>
                         <strong>${d.name}</strong> ${genBadge}<br>
                         <small>${d.cat}</small> ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}
                         <div style="font-size:11px; color:#555; margin-top:2px;">📱 ${t.mobile || '-'} | ✉️ ${t.email || '-'}</div>
@@ -2520,13 +2873,13 @@
                         <select onchange="manualShiftChange(${index}, this.value)">
                             ${shifts.map(s => `<option value="${s}" ${s === sName ? 'selected' : ''}>${s}</option>`).join('')}
                         </select>
-                        <small style="color:#0d47a1; display:block;">${b.shiftTimings[sName] || ''}</small>
+                        <small style="color:#0d47a1; display:block;">${dutyState.shiftTimings[sName] || ''}</small>
                     </td>
                     <td>
                         <div class="alert-btn-row">
-                            <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">💬 WA</button>
-                            <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">✉️ Email</button>
-                            <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}')">📱 SMS</button>
+                            <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${safeTitleArg}')">💬 WA</button>
+                            <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${safeTitleArg}')">✉️ Email</button>
+                            <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${sName}', '${d.dutyRole}', '${safeTitleArg}')">📱 SMS</button>
                         </div>
                     </td>
                     <td>${arrivalHtml}<div style="margin-top:3px;">${statusHtml}</div>${locHtml}</td>
@@ -2535,11 +2888,10 @@
         });
     }
 
-    function manualRoleChange(index, newRole) { getBucket().currentDuties[index].dutyRole = newRole; saveAllData(); renderDutyTable(); }
+    function manualRoleChange(index, newRole) { dutyState.currentDuties[index].dutyRole = newRole; saveAllData(); renderDutyTable(); }
     function manualShiftChange(index, newShift) {
-        const b = getBucket();
-        let d = b.currentDuties[index];
-        const conflict = getSeparationConflict(d.teacherId, d.dutyRole, newShift, d.date, b.currentDuties);
+        let d = dutyState.currentDuties[index];
+        const conflict = getSeparationConflict(d.teacherId, d.dutyRole, newShift, d.date, dutyState.currentDuties);
         if (conflict) {
             if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${d.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${newShift} शिफ्ट में रखना चाहते हैं?`)) {
                 renderDutyTable();
@@ -2557,13 +2909,12 @@
     }
 
     function cutDuty(index) {
-        const b = getBucket();
-        let removed = b.currentDuties[index];
+        let removed = dutyState.currentDuties[index];
         let sName = normalizeShiftName(removed.shift);
         let reason = prompt(`${removed.name} की दिनांक ${formatDateLong(removed.date)} (${sName}) की ड्यूटी काटने का कारण लिखें:`, "छात्र संख्या कम / प्रशासनिक कारण");
         if (reason === null) return;
 
-        b.currentDuties.splice(index, 1);
+        dutyState.currentDuties.splice(index, 1);
         let st = getTStats(removed.teacherId);
         if (st) {
             st.duties = Math.max(0, st.duties - 1);
@@ -2572,8 +2923,9 @@
             if (st.shiftCounts && st.shiftCounts[sName] > 0) st.shiftCounts[sName]--;
         }
 
-        b.cutHistory.unshift({
+        dutyState.cutHistory.unshift({
             teacherId: removed.teacherId, name: removed.name, date: removed.date,
+            examTitle: removed.examTitle || getExamTitleForDate(removed.date),
             shift: sName, role: removed.dutyRole, reason: reason || "प्रशासनिक कारण",
             cutAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
@@ -2582,8 +2934,7 @@
     }
 
     function exportDutyCSV() {
-        const ex = getCurrentExamObj();
-        const rows = [[`Exam: ${ex.title}`, "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], ["Teacher Name", "Gender", "Category", "Mobile", "WhatsApp", "Email", "Group", "Total Allotted", "Morning", "Noon", "Evening", "Late Count", "Absent Count", "Cancelled/Cut Duties", "Net Active Duties", "AS Duties"]];
+        const rows = [["Teacher Name", "Gender", "Category", "Mobile", "WhatsApp", "Email", "Group", "Total Allotted", "Morning", "Noon", "Evening", "Late Count", "Absent Count", "Cancelled/Cut Duties", "Net Active Duties", "AS Duties"]];
         teachers.forEach(t => {
             const st = getTStats(t.id);
             let sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
@@ -2597,13 +2948,13 @@
         const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + rows.map(e => e.join(",")).join("\n");
         const link = document.createElement("a");
         link.setAttribute("href", encodeURI(csvContent));
-        link.setAttribute("download", `JSHPGC_${currentExamId}_Duty_Ledger.csv`);
+        link.setAttribute("download", `JSHPGC_Master_Duty_Ledger.csv`);
         document.body.appendChild(link);
         link.click();
         link.remove();
     }
 
-    // --- पारस्परिक ड्यूटी अदला-बदली (MUTUAL DUTY SWAP LOGIC) ---
+    // --- पारस्परिक ड्यूटी अदला-बदली ---
     function canSwapDuties(dutyA, dutyB) {
         if (!dutyA || !dutyB) return false;
         if (dutyA.teacherId === dutyB.teacherId) return false;
@@ -2618,20 +2969,19 @@
     }
 
     function populatePeerSwapTargets() {
-        const b = getBucket();
         const myDutyIdx = parseInt(document.getElementById('swapMyDutySelect').value);
         const targetSel = document.getElementById('swapTargetDutySelect');
         targetSel.innerHTML = '';
 
-        if (isNaN(myDutyIdx) || !b.currentDuties[myDutyIdx]) {
+        if (isNaN(myDutyIdx) || !dutyState.currentDuties[myDutyIdx]) {
             targetSel.innerHTML = `<option value="">-- पहले अपनी ड्यूटी चुनें --</option>`;
             return;
         }
 
-        const myDuty = b.currentDuties[myDutyIdx];
+        const myDuty = dutyState.currentDuties[myDutyIdx];
         const eligiblePeers = [];
 
-        b.currentDuties.forEach((otherD, idx) => {
+        dutyState.currentDuties.forEach((otherD, idx) => {
             if (canSwapDuties(myDuty, otherD)) eligiblePeers.push({ idx, d: otherD });
         });
 
@@ -2645,21 +2995,20 @@
     }
 
     function sendSwapRequest() {
-        const b = getBucket();
         const myIdx = parseInt(document.getElementById('swapMyDutySelect').value);
         const targetIdx = parseInt(document.getElementById('swapTargetDutySelect').value);
-        if (isNaN(myIdx) || isNaN(targetIdx) || !b.currentDuties[myIdx] || !b.currentDuties[targetIdx]) {
+        if (isNaN(myIdx) || isNaN(targetIdx) || !dutyState.currentDuties[myIdx] || !dutyState.currentDuties[targetIdx]) {
             return alert("कृपया अपनी ड्यूटी और समकक्ष शिक्षक की ड्यूटी दोनों चुनें।");
         }
 
-        const d1 = b.currentDuties[myIdx];
-        const d2 = b.currentDuties[targetIdx];
+        const d1 = dutyState.currentDuties[myIdx];
+        const d2 = dutyState.currentDuties[targetIdx];
 
         if (!canSwapDuties(d1, d2)) {
             return alert("नियम उल्लंघन: केवल Perm↔Perm, SF↔SF, Perm↔SF या AS↔AS ही आपस में ड्यूटी बदल सकते हैं।");
         }
 
-        b.swapRequests.unshift({
+        dutyState.swapRequests.unshift({
             id: "SW" + Date.now(),
             fromTeacherId: d1.teacherId, fromName: d1.name, fromCat: d1.cat, fromRole: d1.dutyRole,
             fromDate: d1.date, fromShift: normalizeShiftName(d1.shift), fromDutyId: d1.dutyId || myIdx,
@@ -2675,8 +3024,7 @@
     }
 
     function respondToSwapByPeer(swapId, isAccepted) {
-        const b = getBucket();
-        const sw = b.swapRequests.find(x => x.id === swapId);
+        const sw = dutyState.swapRequests.find(x => x.id === swapId);
         if (!sw) return;
         if (!isAccepted) {
             sw.status = "Rejected";
@@ -2692,12 +3040,11 @@
     }
 
     function executeFinalSwapApproval(swapId, approverLabel) {
-        const b = getBucket();
-        const sw = b.swapRequests.find(x => x.id === swapId);
+        const sw = dutyState.swapRequests.find(x => x.id === swapId);
         if (!sw || sw.status !== "AcceptedByPeer") return;
 
-        let d1 = b.currentDuties.find(d => (sw.fromDutyId && d.dutyId === sw.fromDutyId) || (d.teacherId === sw.fromTeacherId && d.date === sw.fromDate && normalizeShiftName(d.shift) === sw.fromShift));
-        let d2 = b.currentDuties.find(d => (sw.toDutyId && d.dutyId === sw.toDutyId) || (d.teacherId === sw.toTeacherId && d.date === sw.toDate && normalizeShiftName(d.shift) === sw.toShift));
+        let d1 = dutyState.currentDuties.find(d => (sw.fromDutyId && d.dutyId === sw.fromDutyId) || (d.teacherId === sw.fromTeacherId && d.date === sw.fromDate && normalizeShiftName(d.shift) === sw.fromShift));
+        let d2 = dutyState.currentDuties.find(d => (sw.toDutyId && d.dutyId === sw.toDutyId) || (d.teacherId === sw.toTeacherId && d.date === sw.toDate && normalizeShiftName(d.shift) === sw.toShift));
 
         if (!d1 || !d2) {
             sw.status = "Rejected";
@@ -2735,8 +3082,7 @@
     }
 
     function rejectSwapByAuthority(swapId) {
-        const b = getBucket();
-        const sw = b.swapRequests.find(x => x.id === swapId);
+        const sw = dutyState.swapRequests.find(x => x.id === swapId);
         if (!sw) return;
         sw.status = "Rejected";
         saveAllData();
@@ -2745,9 +3091,8 @@
     }
 
     function renderAdminSwapApprovals() {
-        const b = getBucket();
         const box = document.getElementById('adminPendingSwapsList');
-        const readySwaps = b.swapRequests.filter(s => s.status === "AcceptedByPeer");
+        const readySwaps = dutyState.swapRequests.filter(s => s.status === "AcceptedByPeer");
         if (readySwaps.length === 0) {
             box.innerHTML = "अभी कोई ड्यूटी अदला-बदली अनुरोध अंतिम स्वीकृति हेतु लंबित नहीं है।";
             return;
@@ -2777,7 +3122,6 @@
     }
 
     function verifySSShiftLogin() {
-        const b = getBucket();
         const date = document.getElementById('ssLoginDate').value;
         const shift = document.getElementById('ssShiftFilter').value;
         const tid = parseInt(document.getElementById('ssLoginTeacherSelect').value);
@@ -2787,7 +3131,7 @@
         if (!t) return alert("कृपया अपना नाम चुनें।");
         if (t.pin !== pin) return alert("गलत PIN! कृपया अपना सही 4-अंकों का व्यक्तिगत PIN दर्ज करें।");
 
-        const assignedSSForDate = b.shiftInchargesByDate[date] || {
+        const assignedSSForDate = dutyState.shiftInchargesByDate[date] || {
             "Morning": document.getElementById('ssMorning').value,
             "Noon": document.getElementById('ssNoon').value,
             "Evening": document.getElementById('ssEvening').value
@@ -2795,7 +3139,7 @@
         const expectedSSName = assignedSSForDate[shift];
 
         if (t.name !== expectedSSName) {
-            return alert(`अनुमति अस्वीकृत!\n${getCurrentExamObj().title} — दिनांक ${formatDateLong(date)} की ${shift} शिफ्ट के अधिकृत SS "${expectedSSName}" हैं।\nआप केवल उसी शिफ्ट में परिवर्तन व उपस्थिति लगा सकते हैं जिसमें आप SS नियुक्त हैं।`);
+            return alert(`अनुमति अस्वीकृत!\nदिनांक ${formatDateLong(date)} की ${shift} शिफ्ट के अधिकृत SS "${expectedSSName}" हैं।\nआप केवल उसी शिफ्ट में परिवर्तन व उपस्थिति लगा सकते हैं जिसमें आप SS नियुक्त हैं।`);
         }
 
         authenticatedSSSession = { date, shift, ssName: t.name, ssId: t.id };
@@ -2805,19 +3149,20 @@
 
     function renderSSPanel() {
         if (!authenticatedSSSession) return;
-        const b = getBucket();
         const { date, shift, ssName } = authenticatedSSSession;
+        const examTitle = getExamTitleForDate(date);
 
+        document.getElementById('ssDutyExamTitleBox').innerText = `📌 ${examTitle}`;
         document.getElementById('assignedSSName').innerText = ssName;
         document.getElementById('ssActiveDateLabel').innerText = formatDateLong(date);
         document.getElementById('ssActiveShiftLabel').innerText = shift;
-        document.getElementById('ssSelectedShiftTime').innerText = b.shiftTimings[shift] || '';
+        document.getElementById('ssSelectedShiftTime').innerText = dutyState.shiftTimings[shift] || '';
 
-        const shiftAS = b.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === shift && d.dutyRole.includes("AS")).map(d => d.name);
+        const shiftAS = dutyState.currentDuties.filter(d => d.date === date && normalizeShiftName(d.shift) === shift && d.dutyRole.includes("AS")).map(d => d.name);
         document.getElementById('assignedASList').innerText = shiftAS.length ? shiftAS.join(", ") : "कोई AS आवंटित नहीं";
 
         const ssSwapBox = document.getElementById('ssPendingSwapsList');
-        const relevantSwaps = b.swapRequests.filter(sw =>
+        const relevantSwaps = dutyState.swapRequests.filter(sw =>
             sw.status === "AcceptedByPeer" &&
             ((sw.fromDate === date && sw.fromShift === shift) || (sw.toDate === date && sw.toShift === shift))
         );
@@ -2837,12 +3182,14 @@
         const tbody = document.getElementById('ssDutyTableBody');
         tbody.innerHTML = '';
 
-        b.currentDuties.forEach((d, idx) => {
+        dutyState.currentDuties.forEach((d, idx) => {
             if (d.date !== date || normalizeShiftName(d.shift) !== shift) return;
             const t = teachers.find(x => x.id === d.teacherId) || {};
             const hasWA = Boolean(sanitizePhone10(t.whatsapp || t.mobile));
             const hasMail = isValidEmail(t.email);
             const hasMob = Boolean(sanitizePhone10(t.mobile || t.whatsapp));
+            const dTitle = d.examTitle || examTitle;
+            const safeTitleArg = dTitle.replace(/'/g, "\\'");
 
             let roleTag = d.dutyRole.includes("AS")
                 ? `<span class="role-as">Assistant Superintendent (AS)</span>`
@@ -2870,11 +3217,12 @@
             tbody.innerHTML += `
                 <tr style="${st === 'Absent' ? 'background:#ffebee;' : (st === 'Late' ? 'background:#fff3e0;' : '')}">
                     <td>
+                        <div class="duty-exam-ribbon">📌 ${dTitle}</div>
                         <strong>${d.name}</strong> ${genBadge} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>${roleTag}<br>
                         <div class="alert-btn-row">
-                            <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}')">💬 WA</button>
-                            <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}')">✉️ Email</button>
-                            <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}')">📱 SMS</button>
+                            <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">💬 WA</button>
+                            <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">✉️ Email</button>
+                            <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">📱 SMS</button>
                         </div>
                         <select style="margin-top:5px; font-size:12px;" onchange="ssChangeRole(${idx}, this.value)">
                             <option value="Invigilator" ${!d.dutyRole.includes("AS") ? 'selected' : ''}>Invigilator</option>
@@ -2906,34 +3254,34 @@
 
     function ssAddManualDuty() {
         if (!authenticatedSSSession) return;
-        const b = getBucket();
         const { date, shift, ssName } = authenticatedSSSession;
         const tid = parseInt(document.getElementById('ssQuickTeacher').value);
         const role = document.getElementById('ssQuickRole').value;
         const t = teachers.find(x => x.id === tid);
         if (!t) return;
 
-        if (b.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
+        if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
             return alert(`${t.name} पहले से ही आपकी ${shift} शिफ्ट में शामिल हैं।`);
         }
 
-        const conflict = getSeparationConflict(tid, role, shift, date, b.currentDuties);
+        const conflict = getSeparationConflict(tid, role, shift, date, dutyState.currentDuties);
         if (conflict) {
             if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${shift} शिफ्ट में साथ लगाना चाहते हैं?`)) {
                 return;
             }
         }
 
-        addDutyRecord(date, t, shift, role);
+        const examTitle = getExamTitleForDate(date);
+        addDutyRecord(date, t, shift, role, "", examTitle);
         saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
         if (confirm(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।\n\nक्या आप अभी सीधे ${t.name} के WhatsApp पर ड्यूटी सूचना भेजना चाहते हैं?`)) {
-            sendIndividualDutyWhatsApp(tid, date, shift, role);
+            sendIndividualDutyWhatsApp(tid, date, shift, role, examTitle);
         }
     }
 
     function ssChangeRole(idx, newRole) {
         if (!authenticatedSSSession) return;
-        const d = getBucket().currentDuties[idx];
+        const d = dutyState.currentDuties[idx];
         if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
         d.dutyRole = newRole;
         saveAllData(); renderSSPanel(); renderDutyTable();
@@ -2941,7 +3289,7 @@
 
     function ssSetAttendanceStatus(idx, newStatus) {
         if (!authenticatedSSSession) return;
-        const d = getBucket().currentDuties[idx];
+        const d = dutyState.currentDuties[idx];
         if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
 
         const st = getTStats(d.teacherId);
@@ -2970,16 +3318,16 @@
 
     function ssRemoveDutyInShift(idx) {
         if (!authenticatedSSSession) return;
-        const d = getBucket().currentDuties[idx];
+        const d = dutyState.currentDuties[idx];
         if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
         cutDuty(idx);
         renderSSPanel();
     }
 
-    function updateTime(idx, val) { getBucket().currentDuties[idx].reportingTime = val; saveAllData(); renderDutyTable(); }
+    function updateTime(idx, val) { dutyState.currentDuties[idx].reportingTime = val; saveAllData(); renderDutyTable(); }
     function setCurrentTime(idx) {
         const now = new Date();
-        getBucket().currentDuties[idx].reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        dutyState.currentDuties[idx].reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         saveAllData(); renderSSPanel(); renderDutyTable(); renderUserDashboard();
     }
 
@@ -2990,7 +3338,7 @@
             videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
             document.getElementById('video').srcObject = videoStream;
         } catch (err) {
-            getBucket().currentDuties[dutyIdx].photoData = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%231a237e'/><text x='15' y='55' fill='white' font-size='14'>Verified Photo</text></svg>";
+            dutyState.currentDuties[dutyIdx].photoData = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%231a237e'/><text x='15' y='55' fill='white' font-size='14'>Verified Photo</text></svg>";
             saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
         }
     }
@@ -3000,7 +3348,7 @@
         const canvas = document.getElementById('canvas');
         canvas.width = 160; canvas.height = 160;
         canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
-        getBucket().currentDuties[activeDutyIndexForCamera].photoData = canvas.toDataURL('image/jpeg', 0.6);
+        dutyState.currentDuties[activeDutyIndexForCamera].photoData = canvas.toDataURL('image/jpeg', 0.6);
         saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
     }
 
@@ -3010,7 +3358,7 @@
     }
 
     async function verifyBiometric(idx) {
-        const d = getBucket().currentDuties[idx];
+        const d = dutyState.currentDuties[idx];
         if (window.PublicKeyCredential) {
             try {
                 const challenge = new Uint8Array(32);
@@ -3035,7 +3383,7 @@
 
     function certifyDuty(idx) {
         if (!authenticatedSSSession) return;
-        const d = getBucket().currentDuties[idx];
+        const d = dutyState.currentDuties[idx];
         if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
         if (!d.attendanceStatus || d.attendanceStatus === "Pending") {
             return alert("कृपया पहले उपस्थिति स्थिति (Present / Late / Absent) चुनें, फिर प्रमाणित करें।");
@@ -3047,7 +3395,7 @@
         renderSSPanel(); renderDutyTable();
     }
 
-    // --- USER PANEL, MANDATORY CONTACT & SELF PASSWORD CHANGE ---
+    // --- USER PANEL ---
     function resetUserAuth() {
         updateDatePreviews();
         activePrincipalApp = null;
@@ -3064,7 +3412,7 @@
             document.getElementById('userPrivateArea').classList.remove('hidden');
             renderUserDashboard();
             if (!hasCompleteContact(t)) {
-                alert(`स्वागत है ${t.name} जी!\n\nकृपया सबसे पहले अपना मोबाइल नंबर, व्हाट्सएप नंबर और ईमेल आईडी अनिवार्य रूप से सबमिट करें ताकि ड्यूटी लगते ही आपको स्वतः सूचना प्राप्त हो सके।`);
+                alert(`स्वागत है ${t.name} जी!\n\nकृपया अपना मोबाइल नंबर, व्हाट्सएप नंबर और ईमेल आईडी अनिवार्य रूप से सबमिट करें ताकि ड्यूटी लगते ही आपको स्वतः सूचना प्राप्त हो सके।`);
             }
         } else {
             alert("गलत PIN! कृपया अपना सही 4-अंकों का PIN डालें।");
@@ -3107,28 +3455,29 @@
     }
 
     function getAllAssignedSlotsForTeacher(tid, teacherName) {
-        const b = getBucket();
         const slots = [];
-        b.currentDuties.forEach((d, idx) => {
+        dutyState.currentDuties.forEach((d, idx) => {
             if (d.teacherId === tid) {
                 const roleShort = d.dutyRole.includes("AS") ? "Assistant Superintendent (AS)" : "Invigilator (कक्ष निरीक्षक)";
                 slots.push({
                     key: `DUTY_${idx}`,
                     date: d.date,
                     shift: normalizeShiftName(d.shift),
-                    roleLabel: roleShort
+                    roleLabel: roleShort,
+                    examTitle: d.examTitle || getExamTitleForDate(d.date)
                 });
             }
         });
-        Object.keys(b.shiftInchargesByDate).forEach(dt => {
-            const map = b.shiftInchargesByDate[dt] || {};
+        Object.keys(dutyState.shiftInchargesByDate).forEach(dt => {
+            const map = dutyState.shiftInchargesByDate[dt] || {};
             shifts.forEach(sh => {
                 if (map[sh] === teacherName) {
                     slots.push({
                         key: `SS_${dt}_${sh}`,
                         date: dt,
                         shift: sh,
-                        roleLabel: "Senior Superintendent (SS)"
+                        roleLabel: "Senior Superintendent (SS)",
+                        examTitle: getExamTitleForDate(dt)
                     });
                 }
             });
@@ -3137,11 +3486,13 @@
     }
 
     function renderUserDashboard() {
-        const b = getBucket();
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
         if (!tid) return;
         const t = teachers.find(x => x.id === tid);
         const st = getTStats(tid);
+
+        // सक्रिय सहमति आमंत्रण कार्ड दिखाएं
+        renderUserDemandPollCard();
 
         // संपर्क प्रोफ़ाइल कार्ड अपडेट करें
         document.getElementById('userSelfMobile').value = t.mobile || "";
@@ -3170,7 +3521,7 @@
 
         let sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
         let totalAllot = st.totalAllotted !== undefined ? st.totalAllotted : (st.duties + (st.cutDuties || 0));
-        let certifiedCount = b.currentDuties.filter(d => d.teacherId === tid && d.certifiedBySS).length;
+        let certifiedCount = dutyState.currentDuties.filter(d => d.teacherId === tid && d.certifiedBySS).length;
 
         document.getElementById('userSummaryCards').innerHTML = `
             <div class="stat-card" style="border-top:4px solid #1a237e;">
@@ -3201,20 +3552,62 @@
             </div>
         `;
 
+        const box = document.getElementById('myDutyBox');
+        let html = '';
+
+        Object.keys(dutyState.shiftInchargesByDate).forEach(dt => {
+            const map = dutyState.shiftInchargesByDate[dt] || {};
+            shifts.forEach(sh => {
+                if (map[sh] === t.name) {
+                    const eTitle = getExamTitleForDate(dt);
+                    html += `
+                        <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px; background:#f3e5f5; padding:10px; border-radius:6px;">
+                            <div class="duty-exam-ribbon">📌 ${eTitle}</div>
+                            <strong>दिनांक:</strong> ${formatDateLong(dt)} | <strong>शिफ्ट:</strong> ${sh} (${dutyState.shiftTimings[sh] || ''})<br>
+                            <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">Senior Superintendent (SS - Shift In-Charge)</span>
+                        </div>`;
+                }
+            });
+        });
+
+        dutyState.currentDuties.forEach((d, idx) => {
+            if (d.teacherId === tid) {
+                let sName = normalizeShiftName(d.shift);
+                let grpName = d.groupTag || getTeacherGroupName(d.teacherId);
+                let dutySt = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
+                let eTitle = d.examTitle || getExamTitleForDate(d.date);
+                let statusTag = dutySt === "Present" ? `<span class="ontime-badge">✔ प्रेजेंट</span>` : (dutySt === "Late" ? `<span class="late-badge">⏰ विलंब (Late)</span>` : (dutySt === "Absent" ? `<span class="absent-badge">❌ अनुपस्थित</span>` : ``));
+                html += `
+                    <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;">
+                        <div class="duty-exam-ribbon">📌 ${eTitle}</div>
+                        <strong>दिनांक:</strong> ${formatDateLong(d.date)} | <strong>शिफ्ट:</strong> ${sName} (${dutyState.shiftTimings[sName] || ''}) ${statusTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>
+                        <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">${d.dutyRole}</span><br>
+                        <strong>रिपोर्टिंग समय:</strong> ${d.reportingTime || 'प्रतीक्षारत'}<br>
+                        <strong>SS प्रमाणीकरण:</strong> ${d.certifiedBySS ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>` : `<span class="pending-badge">SS प्रमाणीकरण शेष</span>`}
+                        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
+                            <button class="btn-primary" style="width:auto; padding:6px 12px;" onclick="openCamera(${idx})">📷 सेल्फी वेरिफिकेशन</button>
+                            <button class="btn-bio" style="width:auto; padding:6px 12px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक उपस्थिति</button>
+                            <button class="btn-loc" style="padding:6px 12px; font-size:12px;" onclick="shareUserLiveLocation(false)">📍 लोकेशन अपडेट करें</button>
+                        </div>
+                    </div>`;
+            }
+        });
+        box.innerHTML = html || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
+
         const removeSel = document.getElementById('removeDutySelect');
         const allMySlots = getAllAssignedSlotsForTeacher(tid, t.name);
         removeSel.innerHTML = allMySlots.length
-            ? allMySlots.map(s => `<option value="${s.date}|${s.shift}|${s.roleLabel}">${formatDateLong(s.date)} | ${s.shift} (${s.roleLabel})</option>`).join('')
+            ? allMySlots.map(s => `<option value="${s.date}|${s.shift}|${s.roleLabel}">${s.examTitle} — ${formatDateLong(s.date)} | ${s.shift} (${s.roleLabel})</option>`).join('')
             : `<option value="">-- वर्तमान में कोई ड्यूटी आवंटित नहीं है --</option>`;
 
-        const myApps = b.leaves.filter(l => l.teacherId === tid);
+        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
         const myAppsBox = document.getElementById('myAppsListContainer');
         myAppsBox.innerHTML = myApps.length ? myApps.map((app, i) => `
             <div style="border-bottom:1px dashed #ccc; padding:6px 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
                 <div>
                     <span class="badge ${app.type === 'DutyRemoval' ? 'ext' : 'sf'}">${app.type === 'DutyRemoval' ? 'ड्यूटी हटवाने हेतु' : 'अवकाश हेतु'}</span>
                     <strong>${formatDateLong(app.date)}</strong> (${app.shift}) — ${app.roleLabel || ''}
-                    <br><small>कारण: ${app.reason || 'अपरिहार्य कारण'}</small>
+                    <br><small>परीक्षा: <b>${app.examTitle || ''}</b> | कारण: ${app.reason || 'अपरिहार्य कारण'}</small>
                 </div>
                 <div style="display:flex; gap:5px;">
                     <button class="icon-btn btn-pdf" style="padding:4px 9px; font-size:11px;" onclick="exportSavedAppByIndex(${tid}, ${i}, 'pdf')">📄 PDF</button>
@@ -3226,16 +3619,16 @@
 
         const mySwapSel = document.getElementById('swapMyDutySelect');
         const myActiveDutiesList = [];
-        b.currentDuties.forEach((d, idx) => {
+        dutyState.currentDuties.forEach((d, idx) => {
             if (d.teacherId === tid && !d.certifiedBySS) myActiveDutiesList.push({ idx, d });
         });
         mySwapSel.innerHTML = myActiveDutiesList.length
-            ? myActiveDutiesList.map(item => `<option value="${item.idx}">${formatDateLong(item.d.date)} | ${normalizeShiftName(item.d.shift)} (${item.d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</option>`).join('')
+            ? myActiveDutiesList.map(item => `<option value="${item.idx}">${item.d.examTitle || ''} — ${formatDateLong(item.d.date)} | ${normalizeShiftName(item.d.shift)} (${item.d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</option>`).join('')
             : `<option value="">-- बदलने हेतु कोई सक्रिय ड्यूटी नहीं --</option>`;
         populatePeerSwapTargets();
 
         const swapBox = document.getElementById('userSwapRequestsBox');
-        const myRelatedSwaps = b.swapRequests.filter(s => s.fromTeacherId === tid || s.toTeacherId === tid);
+        const myRelatedSwaps = dutyState.swapRequests.filter(s => s.fromTeacherId === tid || s.toTeacherId === tid);
         swapBox.innerHTML = myRelatedSwaps.length ? myRelatedSwaps.map(sw => {
             if (sw.toTeacherId === tid && sw.status === "PendingPeer") {
                 return `
@@ -3258,43 +3651,19 @@
                 </div>`;
         }).join('') : "अभी कोई अदला-बदली अनुरोध नहीं है।";
 
-        const myCuts = b.cutHistory.filter(c => c.teacherId === tid);
+        const myCuts = dutyState.cutHistory.filter(c => c.teacherId === tid);
         document.getElementById('userCutHistory').innerHTML = myCuts.length
-            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${formatDateLong(c.date)}</b> | ${normalizeShiftName(c.shift)} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
+            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${c.examTitle || ''}</b> | <b>${formatDateLong(c.date)}</b> | ${normalizeShiftName(c.shift)} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
             : "अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।";
-
-        const box = document.getElementById('myDutyBox');
-        let html = '';
-        b.currentDuties.forEach((d, idx) => {
-            if (d.teacherId === tid) {
-                let sName = normalizeShiftName(d.shift);
-                let grpName = d.groupTag || getTeacherGroupName(d.teacherId);
-                let dutySt = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
-                let statusTag = dutySt === "Present" ? `<span class="ontime-badge">✔ प्रेजेंट</span>` : (dutySt === "Late" ? `<span class="late-badge">⏰ विलंब (Late)</span>` : (dutySt === "Absent" ? `<span class="absent-badge">❌ अनुपस्थित</span>` : ``));
-                html += `
-                    <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;">
-                        <strong>दिनांक:</strong> ${formatDateLong(d.date)} | <strong>शिफ्ट:</strong> ${sName} (${b.shiftTimings[sName] || ''}) ${statusTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>
-                        <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">${d.dutyRole}</span><br>
-                        <strong>रिपोर्टिंग समय:</strong> ${d.reportingTime || 'प्रतीक्षारत'}<br>
-                        <strong>SS प्रमाणीकरण:</strong> ${d.certifiedBySS ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>` : `<span class="pending-badge">SS प्रमाणीकरण शेष</span>`}
-                        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
-                            <button class="btn-primary" style="width:auto; padding:6px 12px;" onclick="openCamera(${idx})">📷 सेल्फी वेरिफिकेशन</button>
-                            <button class="btn-bio" style="width:auto; padding:6px 12px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक उपस्थिति</button>
-                            <button class="btn-loc" style="padding:6px 12px; font-size:12px;" onclick="shareUserLiveLocation(false)">📍 लोकेशन अपडेट करें</button>
-                        </div>
-                    </div>`;
-            }
-        });
-        box.innerHTML = html || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
     }
 
     function exportSavedAppByIndex(tid, idx, format) {
-        const myApps = getBucket().leaves.filter(l => l.teacherId === tid);
+        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
         if (myApps[idx]) exportPrincipalApp(format, myApps[idx]);
     }
 
     function shareSavedAppByIndex(tid, idx) {
-        const myApps = getBucket().leaves.filter(l => l.teacherId === tid);
+        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
         if (myApps[idx]) sharePrincipalAppWhatsApp(myApps[idx]);
     }
 
@@ -3310,7 +3679,6 @@
 
     function submitDutyRemovalRequest() {
         if (activeSpeechRec) activeSpeechRec.stop();
-        const b = getBucket();
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
         const t = teachers.find(x => x.id === tid);
         const val = document.getElementById('removeDutySelect').value;
@@ -3321,8 +3689,7 @@
 
         const appObj = {
             type: "DutyRemoval",
-            examId: currentExamId,
-            examTitle: getCurrentExamObj().title,
+            examTitle: getExamTitleForDate(date),
             teacherId: tid,
             name: t.name,
             cat: t.cat,
@@ -3333,7 +3700,7 @@
             appliedDate: getTodayIsoDate()
         };
 
-        b.leaves.unshift(appObj);
+        dutyState.leaves.unshift(appObj);
         document.getElementById('removeDutyReason').value = "";
         saveAllData();
         renderLeavesAndCuts();
@@ -3350,7 +3717,6 @@
 
     function applyLeave() {
         if (activeSpeechRec) activeSpeechRec.stop();
-        const b = getBucket();
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
         const t = teachers.find(x => x.id === tid);
         const date = document.getElementById('leaveDate').value;
@@ -3366,8 +3732,7 @@
 
         const appObj = {
             type: "Leave",
-            examId: currentExamId,
-            examTitle: getCurrentExamObj().title,
+            examTitle: getExamTitleForDate(date),
             teacherId: tid,
             name: t.name,
             cat: t.cat,
@@ -3378,7 +3743,7 @@
             appliedDate: getTodayIsoDate()
         };
 
-        b.leaves.unshift(appObj);
+        dutyState.leaves.unshift(appObj);
         document.getElementById('leaveReasonInput').value = "";
         saveAllData();
         renderLeavesAndCuts();
@@ -3387,15 +3752,15 @@
     }
 
     function renderLeavesAndCuts() {
-        const b = getBucket();
         const leaveDiv = document.getElementById('adminLeaveList');
-        leaveDiv.innerHTML = b.leaves.length
-            ? b.leaves.map(l => {
+        leaveDiv.innerHTML = dutyState.leaves.length
+            ? dutyState.leaves.map(l => {
                 const badge = l.type === 'DutyRemoval'
                     ? `<span class="badge ext">ड्यूटी हटवाने का अनुरोध</span>`
                     : `<span class="badge sf">अवकाश अनुरोध</span>`;
                 return `<div class="card" style="border-left:3px solid ${l.type === 'DutyRemoval' ? '#ef6c00' : '#1a237e'};">
                     ${badge} <strong>${l.name}</strong> (${l.roleLabel || l.cat || ''})<br>
+                    <small style="color:#e65100; font-weight:bold;">${l.examTitle || ''}</small><br>
                     दिनांक: <b>${formatDateLong(l.date)}</b> (${l.shift})<br>
                     <small>कारण: ${l.reason || 'उल्लेखित नहीं'}</small>
                 </div>`;
@@ -3403,13 +3768,25 @@
             : "कोई लंबित अनुरोध नहीं है।";
 
         const cutDiv = document.getElementById('adminCutLog');
-        cutDiv.innerHTML = b.cutHistory.length
-            ? b.cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${formatDateLong(c.date)}</b> (${normalizeShiftName(c.shift)})<br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
+        cutDiv.innerHTML = dutyState.cutHistory.length
+            ? dutyState.cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${formatDateLong(c.date)}</b> (${normalizeShiftName(c.shift)})<br><small style="color:#e65100;">${c.examTitle || ''}</small><br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
             : "अभी कोई ड्यूटी नहीं काटी गई है।";
     }
 
-    // प्रारंभिक लोड पर चयनित परीक्षा मोड सक्रिय करें
-    selectExamMode(currentExamId);
+    // प्रारंभिक लोड पर पोर्टल इनिशियलाइज़ करें
+    updateExamTitleBannerUI();
+    renderAdminDemandPoll();
+    updateDatePreviews();
+    updateShiftTimingUI();
+    initAllDropdowns();
+    onDutyDateChange();
+    renderLocationFeeds();
+    renderGroupsUI();
+    renderSeparationUI();
+    renderMasterList();
+    renderDutyTable();
+    renderLeavesAndCuts();
+    renderAdminSwapApprovals();
 </script>
 </body>
 </html>
