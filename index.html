@@ -228,20 +228,24 @@
             <span id="demandPollStatusBadge" class="pending-badge" style="background:#4a148c;">सक्रिय सहमति आमंत्रण</span>
         </div>
         <p style="font-size:13px; color:#333; margin:0 0 10px 0;">
-            यदि कोई प्रतियोगी परीक्षा या विशेष परीक्षा आयोजित हो रही है और आप <b>SS, AS एवं Invigilators</b> से पूछना चाहते हैं कि कौन-कौन ड्यूटी करना चाहते हैं, तो नीचे विवरण भरकर सहमति मांगें। सभी लोग 3 विकल्पों (<b>1. ज़रूर करूँगा</b>, <b>2. आवश्यकता पड़ने पर</b>, <b>3. नहीं करना चाहता</b>) में उत्तर दे सकेंगे:
+            यदि कोई प्रतियोगी परीक्षा या विशेष परीक्षा आयोजित हो रही है और आप <b>SS, AS एवं Invigilators</b> से पूछना चाहते हैं कि <b>किस तिथि से किस तिथि के बीच</b> कौन-कौन ड्यूटी करना चाहते हैं, तो नीचे विवरण भरकर सहमति मांगें:
         </p>
-        <div class="grid-4" style="grid-template-columns: 1.5fr 1fr 1.5fr 1fr; margin-bottom:8px;">
+        <div class="grid-4" style="grid-template-columns: 1.5fr 1fr 1fr 1.4fr 0.9fr; margin-bottom:8px;">
             <div>
                 <label style="font-size:12px;"><strong>परीक्षा का नाम (जैसे: UPSC / SSC / UPPSC):</strong></label>
-                <input type="text" id="pollExamTitleInput" placeholder="जैसे: प्रतियोगी परीक्षा - रविवार विशेष">
+                <input type="text" id="pollExamTitleInput" placeholder="जैसे: प्रतियोगी परीक्षा - विशेष">
             </div>
             <div>
-                <label style="font-size:12px;"><strong>परीक्षा दिनांक (Date):</strong></label>
-                <input type="date" id="pollExamDateInput">
+                <label style="font-size:12px;"><strong>परीक्षा प्रारंभ तिथि (From Date):</strong></label>
+                <input type="date" id="pollExamStartDateInput">
+            </div>
+            <div>
+                <label style="font-size:12px;"><strong>परीक्षा अंतिम तिथि (To Date):</strong></label>
+                <input type="date" id="pollExamEndDateInput">
             </div>
             <div>
                 <label style="font-size:12px;"><strong>विशेष निर्देश / शिफ्ट विवरण:</strong></label>
-                <input type="text" id="pollExamNoteInput" placeholder="जैसे: प्रातः 09:00 से 12:00 (रविवार)">
+                <input type="text" id="pollExamNoteInput" placeholder="जैसे: प्रातः 09:00 से 12:00">
             </div>
             <div style="display:flex; align-items:flex-end; gap:5px;">
                 <button class="btn-bio" style="padding:10px;" onclick="publishDutyDemandPoll()">📢 सहमति मांगें</button>
@@ -669,7 +673,7 @@
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px;">
-                <input type="text" id="userConsentRemark" style="flex:1; min-width:220px;" placeholder="कोई टिप्पणी / पसंदीदा भूमिका (SS / AS / Invigilator) लिखें (वैकल्पिक)...">
+                <input type="text" id="userConsentRemark" style="flex:1; min-width:220px;" placeholder="कोई टिप्पणी / पसंदीदा तिथि या भूमिका (SS / AS / Invigilator) लिखें (वैकल्पिक)...">
                 <button class="btn-bio" style="width:auto; padding:9px 18px;" onclick="submitUserDutyConsent()">💾 मेरी सहमति दर्ज करें</button>
             </div>
         </div>
@@ -878,6 +882,7 @@
     const db = firebase.firestore();
 
     const ADMIN_PASSCODE = "2026";
+    const DUTY_INCHARGE_SIGNATURE = "परीक्षा ड्यूटी इंचार्ज: डॉ. मोहित शर्मा";
     const shifts = ["Morning", "Noon", "Evening"];
     const MONTH_NAMES = [
         "January", "February", "March", "April", "May", "June",
@@ -913,6 +918,15 @@
         const day = parts[2].padStart(2, '0');
         const monthWord = MONTH_NAMES[monthIdx] || parts[1];
         return `${day} ${monthWord} ${year}`;
+    }
+
+    function formatPollDateSpan(poll) {
+        if (!poll) return "";
+        const sDate = poll.startDate || poll.date || "";
+        const eDate = poll.endDate || sDate;
+        if (!sDate) return "";
+        if (sDate === eDate) return `दिनांक ${formatDateLong(sDate)}`;
+        return `दिनांक ${formatDateLong(sDate)} से दिनांक ${formatDateLong(eDate)} के बीच`;
     }
 
     function getTodayIsoDate() {
@@ -966,41 +980,45 @@
     document.getElementById('dutyDate').valueAsDate = new Date();
     document.getElementById('ssLoginDate').valueAsDate = new Date();
     document.getElementById('leaveDate').valueAsDate = new Date();
-    document.getElementById('pollExamDateInput').valueAsDate = new Date();
+    document.getElementById('pollExamStartDateInput').valueAsDate = new Date();
+    document.getElementById('pollExamEndDateInput').valueAsDate = new Date();
 
     // --- ADMIN DUTY CONSENT / DEMAND POLLING FUNCTIONS ---
     function publishDutyDemandPoll() {
         const title = document.getElementById('pollExamTitleInput').value.trim();
-        const date = document.getElementById('pollExamDateInput').value;
+        const startDate = document.getElementById('pollExamStartDateInput').value;
+        const endDate = document.getElementById('pollExamEndDateInput').value || startDate;
         const note = document.getElementById('pollExamNoteInput').value.trim();
 
         if (!title) return alert("कृपया परीक्षा का नाम लिखें जिसके लिए सहमति मांगी जा रही है।");
-        if (!date) return alert("कृपया परीक्षा दिनांक चुनें।");
+        if (!startDate) return alert("कृपया परीक्षा प्रारंभ तिथि चुनें।");
+        if (endDate < startDate) return alert("अंतिम तिथि प्रारंभ तिथि से पहले नहीं हो सकती।");
 
-        const existingResponses = (dutyState.activeDemandPoll && dutyState.activeDemandPoll.title === title && dutyState.activeDemandPoll.date === date)
+        const existingResponses = (dutyState.activeDemandPoll && dutyState.activeDemandPoll.title === title && (dutyState.activeDemandPoll.startDate || dutyState.activeDemandPoll.date) === startDate)
             ? (dutyState.activeDemandPoll.responses || {})
             : {};
 
         dutyState.activeDemandPoll = {
             pollId: "POLL" + Date.now(),
             title,
-            date,
+            date: startDate,
+            startDate,
+            endDate,
             note,
             isOpen: true,
             createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             responses: existingResponses
         };
 
-        // परीक्षा शीर्षक भी अपडेट कर दें ताकि सुविधा रहे
         dutyState.activeExamTitle = title;
-        dutyState.examTitlesByDate[date] = title;
-        document.getElementById('dutyDate').value = date;
+        dutyState.examTitlesByDate[startDate] = title;
+        document.getElementById('dutyDate').value = startDate;
         updateExamTitleBannerUI();
 
         saveAllData();
         renderAdminDemandPoll();
         if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDemandPollCard();
-        alert(`"${title}" (${formatDateLong(date)}) के लिए ड्यूटी सहमति आमंत्रण जारी कर दिया गया है! अब सभी SS, AS एवं कक्ष निरीक्षक Teacher App में अपनी सहमति दर्ज कर सकते हैं।`);
+        alert(`"${title}" (${formatPollDateSpan(dutyState.activeDemandPoll)}) के लिए ड्यूटी सहमति आमंत्रण जारी कर दिया गया है!`);
     }
 
     function closeDutyDemandPoll() {
@@ -1015,20 +1033,22 @@
     function shareDemandPollWhatsApp() {
         const poll = dutyState.activeDemandPoll;
         if (!poll) return alert("कृपया पहले ऊपर से '📢 सहमति मांगें' बटन दबाकर सहमति आमंत्रण जारी करें।");
+        const spanText = formatPollDateSpan(poll);
         const msg = [
             `📢 *परीक्षा ड्यूटी सहमति / इच्छा आमंत्रण*`,
             `🏫 *J.S. Hindu P.G. College, Amroha*`,
             `🎯 *परीक्षा:* ${poll.title}`,
-            `📅 *दिनांक:* ${formatDateLong(poll.date)}`,
+            `📅 *परीक्षा अवधि:* ${spanText}`,
             poll.note ? `📝 *विवरण:* ${poll.note}` : ``,
             ``,
-            `सभी *SS, AS एवं कक्ष निरीक्षकों* से अनुरोध है कि कृपया पोर्टल के *Teacher App* में लॉगिन करके निम्नलिखित 3 विकल्पों में अपनी सहमति शीघ्र दर्ज करें:`,
+            `सभी *SS, AS एवं कक्ष निरीक्षकों* से अनुरोध है कि यह परीक्षा *${spanText}* आयोजित हो रही है। कृपया पोर्टल के *Teacher App* में लॉगिन करके निम्नलिखित 3 विकल्पों में अपनी सहमति शीघ्र दर्ज करें:`,
             `1️⃣ ✅ हाँ, मैं इस परीक्षा में ज़रूर ड्यूटी करूँगा`,
             `2️⃣ ⚖️ आवश्यकता पड़ने पर ड्यूटी करवाइए`,
             `3️⃣ ❌ मैं इस परीक्षा में ड्यूटी नहीं करना चाहता हूँ`,
             ``,
             `सादर,`,
-            `मुख्य परीक्षा नियंत्रक / Admin`
+            `*${DUTY_INCHARGE_SIGNATURE}*`,
+            `J.S. Hindu P.G. College, Amroha`
         ].filter(Boolean).join("\n");
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
@@ -1038,11 +1058,12 @@
         if (!poll) return alert("कृपया पहले सहमति आमंत्रण जारी करें।");
         const emails = teachers.map(t => t.email).filter(isValidEmail);
         if (emails.length === 0) return alert("किसी भी शिक्षक की Email ID दर्ज नहीं है।");
-        const subject = `परीक्षा ड्यूटी सहमति आमंत्रण: ${poll.title} (${formatDateLong(poll.date)})`;
+        const spanText = formatPollDateSpan(poll);
+        const subject = `परीक्षा ड्यूटी सहमति आमंत्रण: ${poll.title} (${spanText})`;
         const body = [
             `आदरणीय प्राध्यापक गण (SS / AS / कक्ष निरीक्षक),`,
             ``,
-            `परीक्षा "${poll.title}" (दिनांक: ${formatDateLong(poll.date)}) हेतु ड्यूटी व्यवस्था के लिए आपकी सहमति अपेक्षित है।`,
+            `परीक्षा "${poll.title}" (${spanText}) हेतु ड्यूटी व्यवस्था के लिए आपकी सहमति अपेक्षित है।`,
             poll.note ? `विवरण: ${poll.note}` : ``,
             ``,
             `कृपया ड्यूटी पोर्टल के Teacher App में अपने PIN से लॉगिन करके इन 3 विकल्पों में अपनी सहमति दर्ज करें:`,
@@ -1051,7 +1072,7 @@
             `3. मैं इस परीक्षा में ड्यूटी नहीं करना चाहता हूँ`,
             ``,
             `सादर,`,
-            `मुख्य परीक्षा नियंत्रक / Admin`,
+            `${DUTY_INCHARGE_SIGNATURE}`,
             `J.S. Hindu P.G. College, Amroha`
         ].filter(Boolean).join("\n");
         window.open(`mailto:?bcc=${encodeURIComponent(emails.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
@@ -1108,9 +1129,10 @@
             badge.innerText = "आपकी सहमति शेष";
         }
 
+        const spanText = formatPollDateSpan(poll);
         document.getElementById('userPollDetailsText').innerHTML = `
-            🎯 <strong>परीक्षा:</strong> <span style="color:#4a148c; font-weight:bold;">${poll.title}</span> &nbsp;|&nbsp;
-            📅 <strong>दिनांक:</strong> ${formatDateLong(poll.date)}
+            🎯 <strong>परीक्षा:</strong> <span style="color:#4a148c; font-weight:bold;">${poll.title}</span><br>
+            📅 <strong>परीक्षा अवधि:</strong> <span style="color:#b71c1c; font-weight:bold;">यह परीक्षा ${spanText} आयोजित हो रही है।</span>
             ${poll.note ? `<br>📝 <strong>निर्देश:</strong> ${poll.note}` : ''}
         `;
 
@@ -1122,7 +1144,11 @@
 
     function assignDutyFromConsent(tid, role) {
         const poll = dutyState.activeDemandPoll;
-        const date = poll ? poll.date : document.getElementById('dutyDate').value;
+        const defaultDate = poll ? (poll.startDate || poll.date) : document.getElementById('dutyDate').value;
+        const dateInput = prompt(`किस दिनांक (YYYY-MM-DD) की ड्यूटी लगानी है? (${formatPollDateSpan(poll)}):`, defaultDate);
+        if (!dateInput) return;
+        const date = dateInput.trim();
+
         const shift = prompt("किस शिफ्ट में ड्यूटी लगानी है? (Morning / Noon / Evening लिखें):", "Morning");
         if (!shift) return;
         const normShift = normalizeShiftName(shift);
@@ -1154,12 +1180,16 @@
         const willingList = Object.values(poll.responses).filter(r => r.choice === "Yes_Definitely");
         if (willingList.length === 0) return alert("'हाँ, ज़रूर ड्यूटी करूँगा' विकल्प चुनने वाले अभी 0 सदस्य हैं।");
 
+        const defaultDate = poll.startDate || poll.date;
+        const dateInput = prompt(`किस दिनांक (YYYY-MM-DD) को इन ${willingList.length} सदस्यों की ड्यूटी लगानी है? (${formatPollDateSpan(poll)}):`, defaultDate);
+        if (!dateInput) return;
+        const date = dateInput.trim();
+
         const shift = prompt(`'ज़रूर ड्यूटी करूँगा' चुनने वाले ${willingList.length} सदस्यों को किस शिफ्ट में लगाना है? (Morning / Noon / Evening):`, "Morning");
         if (!shift) return;
         const normShift = normalizeShiftName(shift);
         if (!shifts.includes(normShift)) return alert("कृपया Morning, Noon या Evening लिखें।");
 
-        const date = poll.date;
         const title = poll.title;
         document.getElementById('dutyDate').value = date;
         dutyState.activeExamTitle = title;
@@ -1191,15 +1221,19 @@
         if (!poll) {
             badge.innerText = "कोई सक्रिय आमंत्रण नहीं";
             badge.style.background = "#757575";
-            box.innerHTML = `<small style="color:#666;">अभी तक कोई सहमति आमंत्रण जारी नहीं किया गया है। ऊपर परीक्षा का नाम व दिनांक भरकर '📢 सहमति मांगें' दबाएं।</small>`;
+            box.innerHTML = `<small style="color:#666;">अभी तक कोई सहमति आमंत्रण जारी नहीं किया गया है। ऊपर परीक्षा का नाम व प्रारंभ-अंतिम तिथि भरकर '📢 सहमति मांगें' दबाएं।</small>`;
             return;
         }
 
+        const sDate = poll.startDate || poll.date || "";
+        const eDate = poll.endDate || sDate;
         document.getElementById('pollExamTitleInput').value = poll.title || "";
-        document.getElementById('pollExamDateInput').value = poll.date || "";
+        document.getElementById('pollExamStartDateInput').value = sDate;
+        document.getElementById('pollExamEndDateInput').value = eDate;
         document.getElementById('pollExamNoteInput').value = poll.note || "";
 
-        badge.innerText = poll.isOpen ? `🟢 खुला आमंत्रण (${formatDateLong(poll.date)})` : `🔒 बंद आमंत्रण`;
+        const spanText = formatPollDateSpan(poll);
+        badge.innerText = poll.isOpen ? `🟢 खुला आमंत्रण (${spanText})` : `🔒 बंद आमंत्रण`;
         badge.style.background = poll.isOpen ? "#2e7d32" : "#c62828";
 
         const allRes = Object.values(poll.responses || {});
@@ -1228,7 +1262,7 @@
         box.innerHTML = `
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e0e0e0; padding-bottom:6px; margin-bottom:8px;">
                 <div>
-                    <strong style="color:#4a148c; font-size:14px;">📌 ${poll.title}</strong> — दिनांक: <b>${formatDateLong(poll.date)}</b>
+                    <strong style="color:#4a148c; font-size:14px;">📌 ${poll.title}</strong> — <b style="color:#b71c1c;">${spanText}</b>
                     <small style="color:#555;">(कुल उत्तर: ${allRes.length} / ${teachers.length} | प्रतीक्षारत: ${pendingList.length})</small>
                 </div>
                 ${yesList.length > 0 ? `<button class="btn-success" style="width:auto; padding:6px 12px; font-size:12px;" onclick="autoAllotWillingTeachers()">⚡ 'ज़रूर करेंगे' (${yesList.length}) की ड्यूटी लगाएं</button>` : ''}
@@ -1341,7 +1375,7 @@
             ``,
             `कृपया निर्धारित समय से 30 मिनट पूर्व परीक्षा नियंत्रण कक्ष में अपनी उपस्थिति सुनिश्चित करें।`,
             `सादर,`,
-            `मुख्य परीक्षा नियंत्रक / Admin`,
+            `*${DUTY_INCHARGE_SIGNATURE}*`,
             `J.S. Hindu P.G. College, Amroha`
         ];
         return {
@@ -1596,7 +1630,7 @@
                     `👤 *नाम:* ${t.name} (${roleLabel})`,
                     `📅 *दिनांक व समय:* ${formatDateLong(today)} | ${timeStr}`,
                     `🗺️ *Google Maps Location:* ${loc.mapsUrl}`,
-                    `_(सेवा में: प्राचार्य महोदय, Admin एवं Shift SS)_`
+                    `_(सेवा में: प्राचार्य महोदय, ${DUTY_INCHARGE_SIGNATURE} एवं Shift SS)_`
                 ].join("\n");
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
             }
@@ -1645,7 +1679,7 @@
                     `👤 *Senior Superintendent (SS):* ${ssName}`,
                     `📅 *दिनांक व शिफ्ट:* ${formatDateLong(date)} | ${shift} (${timeStr})`,
                     `🗺️ *Google Maps Location:* ${loc.mapsUrl}`,
-                    `_(सेवा में: प्राचार्य महोदय एवं मुख्य परीक्षा नियंत्रक / Admin)_`
+                    `_(सेवा में: प्राचार्य महोदय एवं ${DUTY_INCHARGE_SIGNATURE})_`
                 ].join("\n");
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
             }
@@ -1849,7 +1883,7 @@
             <div style="font-size:16px; color:#111;">
                 <p style="margin:0 0 14px 0;">
                     सेवा में,<br>
-                    <strong>श्रीमान प्राचार्य महोदय,</strong><br>
+                    <strong>श्रीमान प्राचार्य महोदय / ${DUTY_INCHARGE_SIGNATURE},</strong><br>
                     जे.एस. हिंदू पी.जी. कॉलेज,<br>
                     अमरोहा (उ.प्र.)
                 </p>
@@ -1943,7 +1977,7 @@
 
         return [
             `सेवा में,`,
-            `*श्रीमान प्राचार्य महोदय,*`,
+            `*श्रीमान प्राचार्य महोदय / ${DUTY_INCHARGE_SIGNATURE},*`,
             `जे.एस. हिंदू पी.जी. कॉलेज, अमरोहा`,
             ``,
             `*विषय:* ${subject}`,
@@ -2062,9 +2096,9 @@
                 </div>
             </div>
             ${sectionsHtml}
-            <div style="margin-top:24px; display:flex; justify-content:space-between; font-size:12px; color:#444;">
+            <div style="margin-top:26px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#444;">
                 <div>नोट: कृपया निर्धारित समय से 30 मिनट पूर्व परीक्षा नियंत्रण कक्ष में उपस्थिति दर्ज कराएं।</div>
-                <div style="text-align:right; font-weight:bold; color:#1a237e;">मुख्य परीक्षा नियंत्रक / प्राचार्य<br>J.S. Hindu P.G. College, Amroha</div>
+                <div style="text-align:right; font-weight:bold; color:#1a237e; font-size:13px;">${DUTY_INCHARGE_SIGNATURE}<br>J.S. Hindu P.G. College, Amroha</div>
             </div>
         `;
     }
@@ -2147,6 +2181,9 @@
 
         if (!hasAny) return null;
         lines.push(`_कृपया निर्धारित समय से 30 मिनट पूर्व परीक्षा नियंत्रण कक्ष में उपस्थित हों।_`);
+        lines.push(``);
+        lines.push(`*${DUTY_INCHARGE_SIGNATURE}*`);
+        lines.push(`J.S. Hindu P.G. College, Amroha`);
         return lines.join("\n");
     }
 
