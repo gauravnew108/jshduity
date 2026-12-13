@@ -343,7 +343,6 @@
         const date = document.getElementById('dutyDate').value;
         if (!date) return alert("कृपया दिनांक चुनें।");
 
-        // पुरानी ड्यूटी के काउंटर घटाएं
         appState.duties.filter(d => d.date === date).forEach(old => {
             const t = appState.teachers.find(x => x.id === old.tid);
             if (t && t.duties > 0) t.duties--;
@@ -383,7 +382,6 @@
                     return t.cat === b.cat;
                 });
 
-                // कम ड्यूटी और शिफ्ट पसंद के आधार पर क्रमबद्ध करें
                 candidates.sort((a, z) => (a.duties - z.duties) || ((a.pref === s.key ? 0 : 1) - (z.pref === s.key ? 0 : 1)));
 
                 candidates.slice(0, b.count).forEach(t => {
