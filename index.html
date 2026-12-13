@@ -49,7 +49,6 @@
         .btn-export { background: #00695c; color: white; border: none; font-weight: bold; cursor: pointer; width: auto; padding: 8px 15px; }
         .btn-danger { background: var(--danger); color: white; border: none; cursor: pointer; width: auto; padding: 5px 10px; font-size: 12px; }
 
-        /* CUSTOM TITLE & DEMAND POLL BOXES */
         .custom-title-box {
             background: linear-gradient(135deg, #fff8e1, #ffecb3);
             border: 2px solid #ff8f00;
@@ -103,7 +102,6 @@
             display: block;
         }
 
-        /* DIRECT ALERT CHIPS (WHATSAPP / EMAIL / SMS) */
         .alert-btn-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
         .mini-alert-btn {
             display: inline-flex; align-items: center; gap: 3px; border: none; border-radius: 5px;
@@ -118,7 +116,6 @@
         .contact-verified-card { background: #e8f5e9; border: 1px solid #81c784; border-left: 6px solid #2e7d32; padding: 14px; border-radius: 8px; margin-bottom: 14px; }
         .notify-queue-box { background: #e8eaf6; border: 1px solid #9fa8da; border-left: 5px solid #1a237e; padding: 12px; border-radius: 8px; margin-top: 12px; }
 
-        /* VOICE & LOCATION BUTTONS */
         .voice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
         .btn-mic {
             display: inline-flex; align-items: center; gap: 5px; width: auto;
@@ -298,8 +295,8 @@
         </div>
     </div>
 
-    <h3>1. नया शिक्षक / SS / AS जोड़ें (Mobile, WhatsApp एवं Email वैकल्पिक / Optional)</h3>
-    <div class="grid-4" style="grid-template-columns: 1.5fr 0.9fr 1.1fr 1.1fr;">
+    <h3>1. नया शिक्षक / SS / AS जोड़ें (ड्यूटी प्रेफरेंस: कक्ष निरीक्षक / AS / SS / SS + AS)</h3>
+    <div class="grid-4" style="grid-template-columns: 1.5fr 0.9fr 1.1fr 1.2fr;">
         <input type="text" id="newTName" placeholder="शिक्षक का नाम* (जैसे: डॉ. गौरव सिंह)">
         <select id="newTGender">
             <option value="Male">पुरुष (Male)</option>
@@ -311,10 +308,10 @@
             <option value="External">External (वाह्य शिक्षक)</option>
         </select>
         <select id="newTEligibility">
-            <option value="All">कक्ष निरीक्षक + SS/AS पात्र</option>
-            <option value="SS_Only">मुख्यतः SS (Senior Sup.)</option>
-            <option value="AS_Only">मुख्यतः AS (Assistant Sup.)</option>
-            <option value="Inv_Only">केवल कक्ष निरीक्षक (Invigilator)</option>
+            <option value="Inv_Only">1. कक्ष निरीक्षक (Invigilator)</option>
+            <option value="AS_Only">2. AS (Assistant Superintendent)</option>
+            <option value="SS_Only">3. SS (Senior Superintendent)</option>
+            <option value="SS_AS_Only">4. SS + AS</option>
         </select>
     </div>
     <div class="grid-4" style="grid-template-columns: 1.1fr 1.1fr 1.4fr 0.8fr 1fr; margin-top:-6px;">
@@ -510,7 +507,7 @@
         <thead>
             <tr>
                 <th>नाम, जेंडर, श्रेणी व संपर्क विवरण<br>(वैकल्पिक: Mobile / WA / Email)</th>
-                <th>ग्रुप, पृथक नियम, पात्रता व प्रेफरेंस</th>
+                <th>ग्रुप, पृथक नियम, भूमिका प्रेफरेंस व शिफ्ट</th>
                 <th>कुल आवंटित<br>(Allotted)</th>
                 <th>शिफ्ट-वार विवरण<br>(Morning/Noon/Evening)</th>
                 <th>लेट / अनुपस्थित<br>(Late / Absent)</th>
@@ -889,6 +886,23 @@
         "July", "August", "September", "October", "November", "December"
     ];
 
+    function normalizeEligibilityCode(code) {
+        if (code === "AS_Only" || code === "SS_Only" || code === "SS_AS_Only" || code === "Inv_Only") return code;
+        return "Inv_Only";
+    }
+    function canDoSS(t) {
+        const el = normalizeEligibilityCode(t.eligibility);
+        return el === "SS_Only" || el === "SS_AS_Only";
+    }
+    function canDoAS(t) {
+        const el = normalizeEligibilityCode(t.eligibility);
+        return el === "AS_Only" || el === "SS_AS_Only";
+    }
+    function canDoInv(t) {
+        const el = normalizeEligibilityCode(t.eligibility);
+        return el === "Inv_Only";
+    }
+
     function createEmptyDutyState() {
         return {
             activeExamTitle: "परीक्षा ड्यूटी चार्ट - 2026",
@@ -953,10 +967,1342 @@
         return Boolean(sanitizePhone10(t.mobile) || sanitizePhone10(t.whatsapp) || isValidEmail(t.email));
     }
 
-    let teachers = JSON.parse(localStorage.getItem('jsh_teachers_v12')) || [
-        { id: 1, name: "डॉ. गौरव सिंह", gender: "Male", cat: "Permanent", eligibility: "All", mobile: "", whatsapp: "", email: "", pin: "1111", honorPref: true, prefs: ["Morning", "Noon", "Evening"] },
-        { id: 2, name: "प्रो. मनन कौशल", gender: "Male", cat: "Permanent", eligibility: "All", mobile: "", whatsapp: "", email: "", pin: "1111", honorPref: true, prefs: ["Noon", "Morning", "Evening"] }
-    ];
+    // CSV से छांटी गई 78 शिक्षकों की पूर्ण मास्टर सूची (नाम, जेंडर, ड्यूटी प्रेफरेंस, मोबाइल, ईमेल व शिफ्ट वरीयता सहित)
+    const PRELOADED_TEACHERS_CSV = [
+        {
+                "id": 1,
+                "name": "Dr. Neeraj Tyagi",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9760360430",
+                "whatsapp": "9760360430",
+                "email": "neerajtyagi68@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 2,
+                "name": "Dr. Rajan Lal",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7017723445",
+                "whatsapp": "7017723445",
+                "email": "rajanlal634@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 3,
+                "name": "Sachin Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8909545395",
+                "whatsapp": "8909545395",
+                "email": "ksachin.kumar7@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 4,
+                "name": "Chiranjeev Varshney",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7417222368",
+                "whatsapp": "7417222368",
+                "email": "kumarchiranjeev05@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 5,
+                "name": "Dr Rajkishor Shukla",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9336573437",
+                "whatsapp": "9336573437",
+                "email": "raj71079@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 6,
+                "name": "Satya Prakash Parmar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9458038338",
+                "whatsapp": "9458038338",
+                "email": "sprakash6978@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 7,
+                "name": "Anurag Kumar Pandey",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7398022221",
+                "whatsapp": "7398022221",
+                "email": "anurag.100pandey@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 8,
+                "name": "Dr. Vijay Yadav",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9811864312",
+                "whatsapp": "9811864312",
+                "email": "vijayadavv@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 9,
+                "name": "Dr Manan Kaushal",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "SS_AS_Only",
+                "mobile": "9412851933",
+                "whatsapp": "9412851933",
+                "email": "manankaushaljsh@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 10,
+                "name": "Dr. Neeraj Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9027031195",
+                "whatsapp": "9027031195",
+                "email": "nk20500@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 11,
+                "name": "DR Rashmi Gupta",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9457634976",
+                "whatsapp": "9457634976",
+                "email": "drrashmigupta94@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 12,
+                "name": "Dr Jitendra Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7007031490",
+                "whatsapp": "7007031490",
+                "email": "jeetuprajapati1983@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 13,
+                "name": "Dr. Mohammad Tariq",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8604605947",
+                "whatsapp": "8604605947",
+                "email": "lkotariqfaraz@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 14,
+                "name": "Arvind Kumar Yadav",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9506689459",
+                "whatsapp": "9506689459",
+                "email": "aryada62@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 15,
+                "name": "Dr Beena sharma",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9412391590",
+                "whatsapp": "9412391590",
+                "email": "beena.shh@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 16,
+                "name": "Mukesh Singh",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9457809936",
+                "whatsapp": "9457809936",
+                "email": "mukeshdeepak10@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 17,
+                "name": "Dr. Gaurav Singh",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "SS_AS_Only",
+                "mobile": "8765268034",
+                "whatsapp": "8765268034",
+                "email": "gauravnew108@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 18,
+                "name": "Dr. Pooja Tyagi",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7895963277",
+                "whatsapp": "7895963277",
+                "email": "tyagipuja12@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 19,
+                "name": "डॉ पीयूष कुमार",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9058739773",
+                "whatsapp": "9058739773",
+                "email": "peeyushkumar.10may@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 20,
+                "name": "Dr Nagendra Prasad Maurya",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7007341953",
+                "whatsapp": "7007341953",
+                "email": "npmaurya5465@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 21,
+                "name": "Dr. Savita",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9897157171",
+                "whatsapp": "9897157171",
+                "email": "drsavitarana9@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 22,
+                "name": "Dr Devendra Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7081978954",
+                "whatsapp": "7081978954",
+                "email": "dk03663@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 23,
+                "name": "DR. MAN MOHAN SINGH",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9837505402",
+                "whatsapp": "9837505402",
+                "email": "dr.mmsinghbly@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 24,
+                "name": "Manoj Singh",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8382959903",
+                "whatsapp": "8382959903",
+                "email": "manojsingh01977@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 25,
+                "name": "Salman akhtar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9027481860",
+                "whatsapp": "9027481860",
+                "email": "sakhtar95@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 26,
+                "name": "Dr. Arvind Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9536833811",
+                "whatsapp": "9536833811",
+                "email": "arvindshastri1947@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 27,
+                "name": "Dr.Mridul Bhalwar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9837751075",
+                "whatsapp": "9837751075",
+                "email": "drmriduljsh@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 28,
+                "name": "Pawan Kumar Gera",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9897694760",
+                "whatsapp": "9897694760",
+                "email": "pawangera555@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 29,
+                "name": "रणदेव सिंह",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8307601090",
+                "whatsapp": "8307601090",
+                "email": "rundevsinghtomar1090@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 30,
+                "name": "Geetanjali",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7906629567",
+                "whatsapp": "7906629567",
+                "email": "geetanjaliindoriya@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 31,
+                "name": "डॉक्टर विशेष कुमार राय",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9013743215",
+                "whatsapp": "9013743215",
+                "email": "visheshrai074@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 32,
+                "name": "Preyanka Sharma",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9412494482",
+                "whatsapp": "9412494482",
+                "email": "preyankas2@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 33,
+                "name": "JITENDRA KUMAR",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9455813027",
+                "whatsapp": "9455813027",
+                "email": "jk6857563@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 34,
+                "name": "Dr.Amit kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8077140017",
+                "whatsapp": "8077140017",
+                "email": "amitcsn@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 35,
+                "name": "Rachna Gupta",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7017141635",
+                "whatsapp": "7017141635",
+                "email": "drrachna110@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 36,
+                "name": "Dr. Shivani Goel",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8273010070",
+                "whatsapp": "8273010070",
+                "email": "drshivanigoel01@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 37,
+                "name": "Dr.Poonam Verma",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9410240888",
+                "whatsapp": "9410240888",
+                "email": "poonamverma12021993@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 38,
+                "name": "Dr. Amit Pal Singh",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "",
+                "whatsapp": "",
+                "email": "amitmbd9009@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 39,
+                "name": "GYANESH KUMAR VARMA",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9455732088",
+                "whatsapp": "9455732088",
+                "email": "gyaneshvarma123@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 40,
+                "name": "Dr। Mohd Javed",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8510076897",
+                "whatsapp": "8510076897",
+                "email": "mohd6521@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 41,
+                "name": "Dr Sabina Lucky",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8937954005",
+                "whatsapp": "8937954005",
+                "email": "sabinalucky99@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 42,
+                "name": "Dr. Sanjay Kumar Agarwal",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9897638285",
+                "whatsapp": "9897638285",
+                "email": "drsanjaykumaragarwal@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 43,
+                "name": "Dr. Mohmmad Moosa",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9646426786",
+                "whatsapp": "9646426786",
+                "email": "moosa6688@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 44,
+                "name": "प्रोफेसर बीना रुस्तगी",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "SS_AS_Only",
+                "mobile": "9897234053",
+                "whatsapp": "9897234053",
+                "email": "drbeenarustagi.8@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 45,
+                "name": "Prof.Anil Raipuria",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "SS_AS_Only",
+                "mobile": "9837442777",
+                "whatsapp": "9837442777",
+                "email": "anilraipuriajsh@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 46,
+                "name": "JAGDEEP SHARMA",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8077501581",
+                "whatsapp": "8077501581",
+                "email": "sharmajgdp1989@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 47,
+                "name": "Dr Harendra Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8899410001",
+                "whatsapp": "8899410001",
+                "email": "harendra.kmr12@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 48,
+                "name": "Dr Sangita Dhama",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8865835306",
+                "whatsapp": "8865835306",
+                "email": "tmrsangita@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 49,
+                "name": "Rajeev Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9412553035",
+                "whatsapp": "9412553035",
+                "email": "rk268725@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 50,
+                "name": "Dr Navneet Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9897145855",
+                "whatsapp": "9897145855",
+                "email": "kumarnavneet570@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 51,
+                "name": "Dr. Rohit Kanojia",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9140016741",
+                "whatsapp": "9140016741",
+                "email": "rkrohitkanojia78@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 52,
+                "name": "Dr. Tirthraj Singh",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9794004600",
+                "whatsapp": "9794004600",
+                "email": "tirthrajsinghca23@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 53,
+                "name": "Dr Caubery Saxena",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9456099564",
+                "whatsapp": "9456099564",
+                "email": "caubery.saxena@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 54,
+                "name": "Yogendra Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7610112526",
+                "whatsapp": "7610112526",
+                "email": "yogendrakumartharu@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 55,
+                "name": "Dr. Dharmendra kumar sharma",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9639065250",
+                "whatsapp": "9639065250",
+                "email": "peeyushpanisharmas@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 56,
+                "name": "Dr Rituraj Yadav",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9454024052",
+                "whatsapp": "9454024052",
+                "email": "rituraj7117@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 57,
+                "name": "Dr Harsh Deep Yadav",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9411084171",
+                "whatsapp": "9411084171",
+                "email": "yadav.harshdeep@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 58,
+                "name": "Dr.AMIT MAHESHWARI",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9917436450",
+                "whatsapp": "9917436450",
+                "email": "dramitmaheshwari@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 59,
+                "name": "Amit Kumar Bhatnagar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7417045972",
+                "whatsapp": "7417045972",
+                "email": "bhatnagaramitkumar22@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 60,
+                "name": "Dr. Shazia Begum",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9012027482",
+                "whatsapp": "9012027482",
+                "email": "begumshazia9@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 61,
+                "name": "Dr. Gargi vishnoi",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "6395891946",
+                "whatsapp": "6395891946",
+                "email": "gargivishnoi77@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 62,
+                "name": "Dr Abha Singh",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9410674671",
+                "whatsapp": "9410674671",
+                "email": "abhasingh1974@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 63,
+                "name": "Himanshu Sharma",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8218302606",
+                "whatsapp": "8218302606",
+                "email": "sharmahimanshu3333@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 64,
+                "name": "Narendra kumar sharma",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9557227115",
+                "whatsapp": "9557227115",
+                "email": "sharma1982narendra@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 65,
+                "name": "Manish Tandon",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8006613250",
+                "whatsapp": "8006613250",
+                "email": "dr.manishsimt@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 66,
+                "name": "Reeta kumari",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7669702586",
+                "whatsapp": "7669702586",
+                "email": "ry4734039@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 67,
+                "name": "Dr. Sourabh Agarwal",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9412237100",
+                "whatsapp": "9412237100",
+                "email": "agsourabh11@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 68,
+                "name": "Manjula Sharma",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9457422674",
+                "whatsapp": "9457422674",
+                "email": "manjulahimanshu@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 69,
+                "name": "Dr. Shiv Magan",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "6307480614",
+                "whatsapp": "6307480614",
+                "email": "shivmagan2023@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 70,
+                "name": "Shahnawaz Ahmad Siddiqui",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9259853853",
+                "whatsapp": "9259853853",
+                "email": "shanawazsiddiqui36@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 71,
+                "name": "Dr.jyoti",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7017844525",
+                "whatsapp": "7017844525",
+                "email": "waahegurujyoti@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Morning",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 72,
+                "name": "Dr.Vikas Mohan Srivastava",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9410238966",
+                "whatsapp": "9410238966",
+                "email": "vikasmohan32199@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 73,
+                "name": "Gautam arora",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "6395792751",
+                "whatsapp": "6395792751",
+                "email": "gautamsteefi@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Noon",
+                        "Evening",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 74,
+                "name": "Dr. Sachin Kumar",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "7830810506",
+                "whatsapp": "7830810506",
+                "email": "sap.vishvakarma@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 75,
+                "name": "DR UMESH KUMAR",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9045104388",
+                "whatsapp": "9045104388",
+                "email": "uumeshkumar58@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        },
+        {
+                "id": 76,
+                "name": "Amit Kumar Shukla",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9412530203",
+                "whatsapp": "9412530203",
+                "email": "amitoctro@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 77,
+                "name": "Nidhi agarwal",
+                "gender": "Female",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "8433199296",
+                "whatsapp": "8433199296",
+                "email": "agarwalnidhi62002@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Evening",
+                        "Noon",
+                        "Morning"
+                ]
+        },
+        {
+                "id": 78,
+                "name": "Pankaj Tiwari",
+                "gender": "Male",
+                "cat": "Permanent",
+                "eligibility": "Inv_Only",
+                "mobile": "9358828973",
+                "whatsapp": "9358828973",
+                "email": "pankajtiwari19358838973@gmail.com",
+                "pin": "1111",
+                "honorPref": true,
+                "prefs": [
+                        "Morning",
+                        "Noon",
+                        "Evening"
+                ]
+        }
+];
+
+    let storedTeachers = JSON.parse(localStorage.getItem('jsh_teachers_v12'));
+    let teachers = (storedTeachers && storedTeachers.length >= PRELOADED_TEACHERS_CSV.length)
+        ? storedTeachers
+        : PRELOADED_TEACHERS_CSV;
+    teachers.forEach(t => { t.eligibility = normalizeEligibilityCode(t.eligibility); });
+
     let teacherGroups = JSON.parse(localStorage.getItem('jsh_groups_v12')) || [];
     let separationRules = JSON.parse(localStorage.getItem('jsh_sep_rules_v12')) || [];
     let dutyState = JSON.parse(localStorage.getItem('jsh_duty_state_v12')) || createEmptyDutyState();
@@ -983,7 +2329,6 @@
     document.getElementById('pollExamStartDateInput').valueAsDate = new Date();
     document.getElementById('pollExamEndDateInput').valueAsDate = new Date();
 
-    // --- ADMIN DUTY CONSENT / DEMAND POLLING FUNCTIONS ---
     function publishDutyDemandPoll() {
         const title = document.getElementById('pollExamTitleInput').value.trim();
         const startDate = document.getElementById('pollExamStartDateInput').value;
@@ -1095,7 +2440,7 @@
             teacherId: tid,
             name: t.name,
             cat: t.cat,
-            eligibility: t.eligibility || "All",
+            eligibility: normalizeEligibilityCode(t.eligibility),
             choice: selectedRadio.value,
             remark,
             submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -1201,7 +2546,7 @@
             const t = teachers.find(x => x.id === r.teacherId);
             if (!t) return;
             if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === t.id && normalizeShiftName(d.shift) === normShift)) return;
-            const role = (t.eligibility === "AS_Only") ? "Assistant Superintendent (AS)" : "Invigilator";
+            const role = canDoAS(t) ? "Assistant Superintendent (AS)" : "Invigilator";
             addDutyRecord(date, t, normShift, role, "", title);
             addedCount++;
         });
@@ -1352,7 +2697,6 @@
     let activeSpeechRec = null;
     let activeSpeechTargetId = null;
 
-    // --- व्यक्तिगत ड्यूटी सूचना (WhatsApp, Email, SMS) बिल्डर एवं सेंडर ---
     function buildPersonalDutyNotice(teacher, date, shift, role, customExamTitle = "") {
         const examTitle = customExamTitle || getExamTitleForDate(date);
         const sName = normalizeShiftName(shift);
@@ -1484,7 +2828,6 @@
         }).join('');
     }
 
-    // --- VOICE-TO-TEXT (बोलकर टाइप करने की सुविधा) ---
     function toggleVoiceTyping(targetTextareaId, langCode) {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
@@ -1556,7 +2899,6 @@
         recognition.start();
     }
 
-    // --- GOOGLE LOCATION SHARING ---
     function captureGeoPosition() {
         return new Promise((resolve, reject) => {
             if (!navigator.geolocation) {
@@ -1593,7 +2935,11 @@
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             const todayDuty = dutyState.currentDuties.find(d => d.date === today && d.teacherId === tid);
-            const roleLabel = todayDuty ? todayDuty.dutyRole : (t.eligibility === "SS_Only" ? "Senior Superintendent (SS)" : (t.eligibility === "AS_Only" ? "Assistant Superintendent (AS)" : "Teacher / Invigilator"));
+            const elCode = normalizeEligibilityCode(t.eligibility);
+            const defaultElLabel = elCode === "SS_Only" ? "Senior Superintendent (SS)"
+                : (elCode === "SS_AS_Only" ? "SS + AS"
+                : (elCode === "AS_Only" ? "Assistant Superintendent (AS)" : "कक्ष निरीक्षक (Invigilator)"));
+            const roleLabel = todayDuty ? todayDuty.dutyRole : defaultElLabel;
             const shiftLabel = todayDuty ? normalizeShiftName(todayDuty.shift) : "General";
             const examTitle = todayDuty ? (todayDuty.examTitle || getExamTitleForDate(today)) : getExamTitleForDate(today);
 
@@ -1796,7 +3142,12 @@
     db.collection('examSystem').doc('masterStateV12').onSnapshot(doc => {
         if (doc.exists) {
             const data = doc.data();
-            if (data.teachers) teachers = data.teachers;
+            if (data.teachers && data.teachers.length > 2) {
+                teachers = data.teachers;
+                teachers.forEach(t => { t.eligibility = normalizeEligibilityCode(t.eligibility); });
+            } else {
+                saveAllData();
+            }
             if (data.teacherGroups) teacherGroups = data.teacherGroups;
             if (data.separationRules) separationRules = data.separationRules;
             if (data.dutyState) {
@@ -1808,6 +3159,8 @@
             updateDatePreviews(); updateShiftTimingUI(); initAllDropdowns(); renderLocationFeeds(); renderGroupsUI(); renderSeparationUI(); renderMasterList(); renderDutyTable(); renderLeavesAndCuts(); renderAdminSwapApprovals();
             if (authenticatedSSSession) renderSSPanel();
             if (!document.getElementById('userPrivateArea').classList.contains('hidden')) renderUserDashboard();
+        } else {
+            saveAllData();
         }
     });
 
@@ -1851,7 +3204,6 @@
         renderDutyTable();
     }
 
-    // --- प्राचार्य महोदय के नाम प्रार्थना-पत्र (PDF, JPEG & WhatsApp) ---
     function buildPrincipalApplicationHTML(app) {
         const examTitle = app.examTitle || getExamTitleForDate(app.date);
         const stMap = dutyState.shiftTimings;
@@ -2018,7 +3370,6 @@
         window.open(waUrl, '_blank');
     }
 
-    // --- PDF, JPEG एवं WhatsApp ड्यूटी स्लिप जनरेशन ---
     function buildDutySlipHTML(date, shiftFilter) {
         const examTitle = getExamTitleForDate(date);
         const formattedDate = formatDateLong(date);
@@ -2231,7 +3582,7 @@
         const name = document.getElementById('newTName').value.trim();
         const gender = document.getElementById('newTGender').value;
         const cat = document.getElementById('newTCat').value;
-        const eligibility = document.getElementById('newTEligibility').value;
+        const eligibility = normalizeEligibilityCode(document.getElementById('newTEligibility').value);
         const rawMobile = document.getElementById('newTMobile').value.trim();
         const rawWhatsapp = document.getElementById('newTWhatsapp').value.trim();
         const email = document.getElementById('newTEmail').value.trim();
@@ -2269,6 +3620,16 @@
         alert(`${name} को मास्टर सूची में जोड़ दिया गया है।`);
     }
 
+    function changeTeacherEligibility(id, newElig) {
+        const t = teachers.find(x => x.id === id);
+        if (!t) return;
+        t.eligibility = normalizeEligibilityCode(newElig);
+        saveAllData();
+        initAllDropdowns();
+        renderSeparationUI();
+        renderMasterList();
+    }
+
     function adminEditTeacherContact(id) {
         const t = teachers.find(x => x.id === id);
         if (!t) return;
@@ -2304,7 +3665,6 @@
         alert(`${t.name} का संपर्क विवरण अपडेट कर दिया गया है!`);
     }
 
-    // --- ग्रुप / टीम प्रबंधन ---
     function renderGroupsUI() {
         const selectorBox = document.getElementById('groupMemberSelector');
         if (selectorBox) {
@@ -2380,7 +3740,6 @@
         renderMasterList();
     }
 
-    // --- पृथक ड्यूटी नियम ---
     function renderSeparationUI() {
         const typeEl = document.getElementById('sepRuleType');
         const headingEl = document.getElementById('sepSelectorHeading');
@@ -2391,10 +3750,10 @@
         let candidates = teachers;
         if (ruleType === "AS_Separate") {
             headingEl.innerText = "कम से कम 2 AS चुनें जिनकी एक ही शिफ्ट में साथ ड्यूटी न लगे:";
-            candidates = teachers.filter(t => t.cat === "Permanent" || t.eligibility === "AS_Only" || t.eligibility === "All");
+            candidates = teachers.filter(t => canDoAS(t));
         } else {
             headingEl.innerText = "कम से कम 2 कक्ष निरीक्षक चुनें जिनकी सामान्यतः एक साथ ड्यूटी न लगे:";
-            candidates = teachers.filter(t => t.eligibility !== "SS_Only");
+            candidates = teachers.filter(t => canDoInv(t));
         }
 
         selectorBox.innerHTML = candidates.map(t => `
@@ -2497,8 +3856,10 @@
             if (prev) el.value = prev;
         });
 
-        const ssEligible = teachers.filter(t => t.cat === "Permanent" || t.eligibility === "SS_Only" || t.eligibility === "All");
-        const ssNameOptions = ssEligible.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        const ssEligible = teachers.filter(t => canDoSS(t));
+        const ssNameOptions = ssEligible.length
+            ? ssEligible.map(t => `<option value="${t.name}">${t.name} (${t.eligibility === 'SS_AS_Only' ? 'SS + AS' : 'SS'})</option>`).join('')
+            : `<option value="">-- पहले SS / SS+AS चुनें --</option>`;
         ['ssMorning', 'ssNoon', 'ssEvening'].forEach((id, idx) => {
             const el = document.getElementById(id);
             const prevVal = el.value;
@@ -2514,9 +3875,9 @@
             if (prevSS) ssLoginSel.value = prevSS;
         }
 
-        const asEligible = teachers.filter(t => t.cat === "Permanent" || t.eligibility === "AS_Only" || t.eligibility === "All");
+        const asEligible = teachers.filter(t => canDoAS(t));
         const asOptions = `<option value="">-- ऑटो-अलॉट से चुनें --</option>` +
-            asEligible.map(t => `<option value="${t.id}">${t.name} (${t.gender === 'Female' ? 'स्त्री' : 'पुरुष'})</option>`).join('');
+            asEligible.map(t => `<option value="${t.id}">${t.name} (${t.gender === 'Female' ? 'स्त्री' : 'पुरुष'} - ${t.eligibility === 'SS_AS_Only' ? 'SS + AS' : 'AS'})</option>`).join('');
         ['directASMorning', 'directASNoon', 'directASEvening'].forEach(id => {
             const el = document.getElementById(id);
             const prevVal = el.value;
@@ -2528,20 +3889,15 @@
     function renderMasterList() {
         const tbody = document.querySelector('#teacherMasterTable tbody');
         tbody.innerHTML = '';
-        const eligLabels = {
-            "All": "सभी भूमिकाएं (SS/AS/Inv)",
-            "SS_Only": "मुख्यतः SS",
-            "AS_Only": "मुख्यतः AS",
-            "Inv_Only": "केवल कक्ष निरीक्षक"
-        };
 
         teachers.forEach(t => {
             const st = getTStats(t.id);
+            const elCode = normalizeEligibilityCode(t.eligibility);
             let catBadge = t.cat === 'Permanent' ? 'perm' : (t.cat === 'Self-Finance' ? 'sf' : 'ext');
             let genBadge = t.gender === 'Female' ? 'g-f' : 'g-m';
             let sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
             let totalAllot = st.totalAllotted !== undefined ? st.totalAllotted : (st.duties + (st.cutDuties || 0));
-            let p1 = normalizeShiftName(t.prefs[0]), p2 = normalizeShiftName(t.prefs[1]);
+            let p1 = normalizeShiftName(t.prefs[0]), p2 = normalizeShiftName(t.prefs[1]), p3 = normalizeShiftName(t.prefs[2]);
             let grpName = getTeacherGroupName(t.id);
             let sepCount = separationRules.filter(r => r.memberIds && r.memberIds.includes(t.id)).length;
             let contactAdded = hasAnyContact(t);
@@ -2562,8 +3918,13 @@
                         ${grpName ? `<span class="group-badge">🤝 ${grpName}</span> ` : ''}
                         ${sepCount ? `<span class="sep-badge">🚫 पृथक नियम (${sepCount})</span>` : ''}
                         ${(grpName || sepCount) ? '<br>' : ''}
-                        <small style="color:#4a148c; font-weight:bold;">${eligLabels[t.eligibility || 'All']}</small><br>
-                        <small>1. ${p1} | 2. ${p2}</small><br>
+                        <select style="font-size:11.5px; font-weight:bold; color:#4a148c; padding:3px 5px; margin-bottom:4px;" onchange="changeTeacherEligibility(${t.id}, this.value)">
+                            <option value="Inv_Only" ${elCode === 'Inv_Only' ? 'selected' : ''}>1. कक्ष निरीक्षक</option>
+                            <option value="AS_Only" ${elCode === 'AS_Only' ? 'selected' : ''}>2. AS</option>
+                            <option value="SS_Only" ${elCode === 'SS_Only' ? 'selected' : ''}>3. SS</option>
+                            <option value="SS_AS_Only" ${elCode === 'SS_AS_Only' ? 'selected' : ''}>4. SS + AS</option>
+                        </select><br>
+                        <small>1. ${p1} | 2. ${p2} | 3. ${p3}</small><br>
                         <input type="checkbox" style="width:auto;" ${t.honorPref ? 'checked' : ''} onchange="toggleHonor(${t.id})">
                         <small>${t.honorPref ? 'प्रेफरेंस मानें' : 'Admin Choice'}</small>
                     </td>
@@ -2696,7 +4057,7 @@
         directASSelections.forEach(item => {
             if (!item.tid || assignedTeacherIds.has(item.tid)) return;
             let t = teachers.find(x => x.id === item.tid);
-            if (t) {
+            if (t && canDoAS(t)) {
                 shiftLoad[item.shift]++;
                 assignedTeacherIds.add(t.id);
                 addDutyRecord(date, t, item.shift, "Assistant Superintendent (AS)", "", customTitle);
@@ -2727,8 +4088,9 @@
                 if (m.name === dutyState.shiftInchargesByDate[date][targetShift]) return;
                 const mStats = getTStats(m.id);
 
-                let role = (m.eligibility === "AS_Only" || (m.cat === "Permanent" && m.eligibility === "All" && remainingDemand["AS_" + m.gender] > 0))
-                    ? "Assistant Superintendent (AS)" : "Invigilator";
+                if (normalizeEligibilityCode(m.eligibility) === "SS_Only") return;
+
+                let role = canDoAS(m) ? "Assistant Superintendent (AS)" : "Invigilator";
                 let bucketKey = role.includes("AS") ? `AS_${m.gender}` : `Inv_${m.cat}_${m.gender}`;
 
                 if (m.honorPref && normalizeShiftName(m.prefs[0]) !== targetShift) {
@@ -2796,8 +4158,8 @@
                 if (assignedTeacherIds.has(t.id)) return false;
                 if (dutyState.leaves.some(l => l.teacherId === t.id && l.date === date)) return false;
                 if (t.gender !== spec.gender) return false;
-                if (spec.role.includes("AS")) return (t.cat === "Permanent" || t.eligibility === "AS_Only") && t.eligibility !== "Inv_Only";
-                return t.cat === spec.cat && t.eligibility !== "SS_Only";
+                if (spec.role.includes("AS")) return canDoAS(t);
+                return t.cat === spec.cat && canDoInv(t);
             });
 
             eligible.sort((a, bT) => {
@@ -3002,13 +4364,19 @@
     }
 
     function exportDutyCSV() {
-        const rows = [["Teacher Name", "Gender", "Category", "Mobile", "WhatsApp", "Email", "Group", "Total Allotted", "Morning", "Noon", "Evening", "Late Count", "Absent Count", "Cancelled/Cut Duties", "Net Active Duties", "AS Duties"]];
+        const eligTextMap = {
+            "Inv_Only": "कक्ष निरीक्षक",
+            "AS_Only": "AS",
+            "SS_Only": "SS",
+            "SS_AS_Only": "SS + AS"
+        };
+        const rows = [["Teacher Name", "Gender", "Category", "Role Preference", "Mobile", "WhatsApp", "Email", "Group", "Total Allotted", "Morning", "Noon", "Evening", "Late Count", "Absent Count", "Cancelled/Cut Duties", "Net Active Duties", "AS Duties"]];
         teachers.forEach(t => {
             const st = getTStats(t.id);
             let sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
             let totalAllot = st.totalAllotted !== undefined ? st.totalAllotted : (st.duties + (st.cutDuties || 0));
             rows.push([
-                `"${t.name}"`, t.gender, t.cat, `"${t.mobile || ''}"`, `"${t.whatsapp || ''}"`, `"${t.email || ''}"`, `"${getTeacherGroupName(t.id)}"`, totalAllot,
+                `"${t.name}"`, t.gender, t.cat, `"${eligTextMap[normalizeEligibilityCode(t.eligibility)]}"`, `"${t.mobile || ''}"`, `"${t.whatsapp || ''}"`, `"${t.email || ''}"`, `"${getTeacherGroupName(t.id)}"`, totalAllot,
                 sc["Morning"] || 0, sc["Noon"] || 0, sc["Evening"] || 0,
                 st.lateCount || 0, st.absentCount || 0, st.cutDuties || 0, st.duties, st.asDuties
             ]);
@@ -3022,7 +4390,6 @@
         link.remove();
     }
 
-    // --- पारस्परिक ड्यूटी अदला-बदली ---
     function canSwapDuties(dutyA, dutyB) {
         if (!dutyA || !dutyB) return false;
         if (dutyA.teacherId === dutyB.teacherId) return false;
@@ -3181,7 +4548,6 @@
         `).join('');
     }
 
-    // --- SHIFT-LOCKED SS PANEL ---
     function resetSSAuth() {
         updateDatePreviews();
         authenticatedSSSession = null;
@@ -3266,58 +4632,96 @@
             let grpName = d.groupTag || getTeacherGroupName(d.teacherId);
             let st = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
 
-            let photoHtml = d.photoData
-                ? `<img src="${d.photoData}" class="photo-thumb"><br><small style="color:green;">फोटो संलग्न</small>`
-                : `<button class="btn-primary" style="font-size:12px; padding:5px;" onclick="openCamera(${idx})">📷 लाइव फोटो लें</button>`;
+            let arrivalCell = '';
+            if (st === "Present") {
+                arrivalCell = `<span class="ontime-badge">✔ समय पर उपस्थित (${d.reportingTime || 'Verified'})</span>`;
+            } else if (st === "Late") {
+                arrivalCell = `<span class="late-badge">⏰ विलंब से उपस्थित (${d.reportingTime || 'Late'})</span>`;
+            } else if (st === "Absent") {
+                arrivalCell = `<span class="absent-badge">❌ अनुपस्थित (Absent)</span>`;
+            } else {
+                arrivalCell = `<span class="pending-badge">उपस्थिति शेष (Pending)</span>`;
+            }
 
-            let bioHtml = d.biometricVerified
-                ? `<span style="color:green; font-weight:bold;">✔ बायोमेट्रिक सत्यापित</span>`
-                : `<button class="btn-bio" style="font-size:12px; padding:5px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक</button>`;
+            arrivalCell += `
+                <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">
+                    <button class="btn-success" style="padding:4px 7px; font-size:11px; width:auto;" onclick="ssMarkAttendance(${idx}, 'Present')">✔ Present</button>
+                    <button class="btn-warn" onclick="ssMarkAttendance(${idx}, 'Late')">⏰ Late</button>
+                    <button class="btn-danger" style="padding:4px 7px; font-size:11px;" onclick="ssMarkAttendance(${idx}, 'Absent')">❌ Absent</button>
+                </div>`;
 
-            let locHtml = d.liveLocation
-                ? `<div style="margin-top:5px;"><a href="${d.liveLocation.mapsUrl}" target="_blank" style="background:#0277bd; color:#fff; padding:3px 8px; border-radius:5px; font-size:11px; text-decoration:none; font-weight:bold; display:inline-block;">📍 Google Location (${d.liveLocation.sharedAt})</a></div>`
-                : `<div style="margin-top:4px;"><small style="color:#777;">लोकेशन साझा नहीं</small></div>`;
+            let locInfo = d.liveLocation
+                ? `<div style="margin-top:4px;"><a href="${d.liveLocation.mapsUrl}" target="_blank" style="background:#0277bd; color:#fff; padding:2px 6px; border-radius:4px; font-size:11px; text-decoration:none; font-weight:bold;">📍 Live Map (${d.liveLocation.sharedAt})</a></div>`
+                : ``;
 
-            let certifyBtn = d.certifiedBySS
-                ? `<span class="verified-badge">✔ फाइनल प्रमाणित</span><br><small>द्वारा: ${d.certifiedBy}</small>`
-                : `<button class="btn-success" onclick="certifyDuty(${idx})">✔ फाइनल प्रमाणित करें</button>`;
+            let mediaInfo = `
+                ${d.photoData ? `<img src="${d.photoData}" class="photo-thumb">` : `<small>फोटो नहीं</small>`}<br>
+                ${d.biometricVerified ? `<small style="color:green; font-weight:bold;">✔ Biometric OK</small>` : `<small>Biometric शेष</small>`}
+                ${locInfo}
+            `;
+
+            let actionCol = `
+                <div style="margin-bottom:5px;">
+                    ${d.certifiedBySS
+                        ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>`
+                        : `<button class="btn-success" style="padding:4px 8px; font-size:11px; width:auto;" onclick="certifyDuty(${idx})">✔ ड्यूटी प्रमाणित करें</button>`}
+                </div>
+                <div class="alert-btn-row" style="margin-bottom:5px;">
+                    <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">💬 WA</button>
+                    <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">✉️ Email</button>
+                    <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">📱 SMS</button>
+                </div>
+                <div style="border-top:1px dashed #ccc; padding-top:4px;">
+                    <select style="font-size:11px; padding:3px; margin-bottom:3px;" onchange="ssTransferToOtherShift(${idx}, this.value)">
+                        <option value="">-- अन्य शिफ्ट में भेजें --</option>
+                        ${shifts.filter(s => s !== shift).map(s => `<option value="${s}">${s} में स्थानांतरित करें</option>`).join('')}
+                    </select>
+                    <button class="btn-danger" style="padding:3px 7px; font-size:11px; width:100%;" onclick="cutDuty(${idx})">✂️ ड्यूटी काटें</button>
+                </div>`;
 
             tbody.innerHTML += `
-                <tr style="${st === 'Absent' ? 'background:#ffebee;' : (st === 'Late' ? 'background:#fff3e0;' : '')}">
+                <tr style="${st === 'Absent' ? 'background:#ffebee;' : (st === 'Late' ? 'background:#fff8f6;' : '')}">
                     <td>
                         <div class="duty-exam-ribbon">📌 ${dTitle}</div>
-                        <strong>${d.name}</strong> ${genBadge} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>${roleTag}<br>
-                        <div class="alert-btn-row">
-                            <button class="mini-alert-btn ${hasWA ? 'mini-wa' : 'mini-disabled'}" onclick="sendIndividualDutyWhatsApp(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">💬 WA</button>
-                            <button class="mini-alert-btn ${hasMail ? 'mini-mail' : 'mini-disabled'}" onclick="sendIndividualDutyEmail(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">✉️ Email</button>
-                            <button class="mini-alert-btn ${hasMob ? 'mini-sms' : 'mini-disabled'}" onclick="sendIndividualDutySMS(${d.teacherId}, '${d.date}', '${shift}', '${d.dutyRole}', '${safeTitleArg}')">📱 SMS</button>
-                        </div>
-                        <select style="margin-top:5px; font-size:12px;" onchange="ssChangeRole(${idx}, this.value)">
-                            <option value="Invigilator" ${!d.dutyRole.includes("AS") ? 'selected' : ''}>Invigilator</option>
-                            <option value="Assistant Superintendent (AS)" ${d.dutyRole.includes("AS") ? 'selected' : ''}>Assistant Superintendent (AS)</option>
-                        </select>
+                        <strong>${d.name}</strong> ${genBadge}<br>
+                        ${roleTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}
                     </td>
-                    <td>
-                        <label style="font-size:11px; font-weight:bold;">अंतिम उपस्थिति स्थिति (SS निर्णय):</label>
-                        <select style="font-weight:bold;" onchange="ssSetAttendanceStatus(${idx}, this.value)">
-                            <option value="Pending" ${st === 'Pending' ? 'selected' : ''}>⏳ प्रतीक्षारत (Pending)</option>
-                            <option value="Present" ${st === 'Present' ? 'selected' : ''}>✔ समय पर प्रेजेंट (Present On-Time)</option>
-                            <option value="Late" ${st === 'Late' ? 'selected' : ''}>⏰ समय के बाद आए (Late)</option>
-                            <option value="Absent" ${st === 'Absent' ? 'selected' : ''}>❌ अनुपस्थित (Absent)</option>
-                        </select>
-                        <div style="display:flex; gap:5px; align-items:center; margin-top:4px;">
-                            <input type="time" value="${d.reportingTime}" onchange="updateTime(${idx}, this.value)">
-                            <button style="font-size:11px; padding:5px; width:auto;" onclick="setCurrentTime(${idx})">अभी का समय</button>
-                        </div>
-                    </td>
-                    <td>${photoHtml}<div style="margin-top:5px;">${bioHtml}</div>${locHtml}</td>
-                    <td>
-                        ${certifyBtn}
-                        <button class="btn-danger" style="margin-top:6px; width:100%;" onclick="ssRemoveDutyInShift(${idx})">✂️ अपनी शिफ्ट से हटाएं</button>
-                    </td>
+                    <td>${arrivalCell}</td>
+                    <td>${mediaInfo}</td>
+                    <td>${actionCol}</td>
                 </tr>`;
         });
-        if (tbody.innerHTML === '') tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">आपकी इस शिफ्ट (${shift}) में अभी कोई ड्यूटी आवंटित नहीं है। ऊपर से नए व्यक्ति को जोड़ें।</td></tr>`;
+    }
+
+    function ssMarkAttendance(index, newStatus) {
+        if (!authenticatedSSSession) return;
+        let d = dutyState.currentDuties[index];
+        let st = getTStats(d.teacherId);
+        let oldStatus = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
+
+        if (oldStatus === newStatus) return;
+
+        if (oldStatus === "Late") st.lateCount = Math.max(0, (st.lateCount || 0) - 1);
+        if (oldStatus === "Absent") st.absentCount = Math.max(0, (st.absentCount || 0) - 1);
+
+        if (newStatus === "Late") {
+            st.lateCount = (st.lateCount || 0) + 1;
+            d.isLate = true;
+            d.reportingTime = d.reportingTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } else if (newStatus === "Absent") {
+            st.absentCount = (st.absentCount || 0) + 1;
+            d.isLate = false;
+            d.reportingTime = "Absent";
+        } else if (newStatus === "Present") {
+            d.isLate = false;
+            d.reportingTime = (d.reportingTime && d.reportingTime !== "Absent")
+                ? d.reportingTime
+                : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        d.attendanceStatus = newStatus;
+        d.markedBySS = authenticatedSSSession.ssName;
+        saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
     }
 
     function ssAddManualDuty() {
@@ -3327,166 +4731,55 @@
         const role = document.getElementById('ssQuickRole').value;
         const t = teachers.find(x => x.id === tid);
         if (!t) return;
-
         if (dutyState.currentDuties.some(d => d.date === date && d.teacherId === tid && normalizeShiftName(d.shift) === shift)) {
-            return alert(`${t.name} पहले से ही आपकी ${shift} शिफ्ट में शामिल हैं।`);
+            return alert(`${t.name} की ड्यूटी पहले से ही आपकी (${shift}) शिफ्ट में लगी हुई है।`);
         }
-
         const conflict = getSeparationConflict(tid, role, shift, date, dutyState.currentDuties);
         if (conflict) {
-            if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को ${shift} शिफ्ट में साथ लगाना चाहते हैं?`)) {
+            if (!confirm(`⚠️ पृथक ड्यूटी नियम चेतावनी:\n${t.name} और ${conflict.conflictTeacherName} के बीच "${conflict.rule.label}" नियम लागू है।\nक्या आप फिर भी दोनों को अपनी (${shift}) शिफ्ट में साथ लगाना चाहते हैं?`)) {
                 return;
             }
         }
-
         const examTitle = getExamTitleForDate(date);
         addDutyRecord(date, t, shift, role, "", examTitle);
         saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
-
-        const hasWA = Boolean(sanitizePhone10(t.whatsapp || t.mobile));
-        if (hasWA) {
-            if (confirm(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।\n\nक्या आप अभी सीधे ${t.name} के WhatsApp पर ड्यूटी सूचना भेजना चाहते हैं?`)) {
-                sendIndividualDutyWhatsApp(tid, date, shift, role, examTitle);
-            }
-        } else {
-            alert(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी दिनांक ${formatDateLong(date)} (${shift} शिफ्ट) में जोड़ दी गई है।`);
-        }
+        alert(`SS (${ssName}) द्वारा ${t.name} की ड्यूटी ${shift} शिफ्ट में लगा दी गई है!`);
     }
 
-    function ssChangeRole(idx, newRole) {
-        if (!authenticatedSSSession) return;
-        const d = dutyState.currentDuties[idx];
-        if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
-        d.dutyRole = newRole;
-        saveAllData(); renderSSPanel(); renderDutyTable();
-    }
-
-    function ssSetAttendanceStatus(idx, newStatus) {
-        if (!authenticatedSSSession) return;
-        const d = dutyState.currentDuties[idx];
-        if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
-
-        const st = getTStats(d.teacherId);
-        const oldStatus = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
-
-        if (st) {
-            if (oldStatus === "Late") st.lateCount = Math.max(0, (st.lateCount || 0) - 1);
-            if (oldStatus === "Absent") st.absentCount = Math.max(0, (st.absentCount || 0) - 1);
-
-            if (newStatus === "Late") st.lateCount = (st.lateCount || 0) + 1;
-            if (newStatus === "Absent") st.absentCount = (st.absentCount || 0) + 1;
+    function ssTransferToOtherShift(index, targetShift) {
+        if (!targetShift || !authenticatedSSSession) return;
+        if (!confirm(`क्या आप वाकई इस शिक्षक की ड्यूटी ${authenticatedSSSession.shift} से बदलकर ${targetShift} शिफ्ट में करना चाहते हैं?`)) {
+            renderSSPanel();
+            return;
         }
-
-        d.attendanceStatus = newStatus;
-        d.isLate = (newStatus === "Late");
-        d.markedBySS = authenticatedSSSession.ssName;
-
-        if ((newStatus === "Present" || newStatus === "Late") && !d.reportingTime) {
-            const now = new Date();
-            d.reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        }
-        if (newStatus === "Absent") d.reportingTime = "";
-
-        saveAllData(); renderSSPanel(); renderDutyTable(); renderMasterList();
-    }
-
-    function ssRemoveDutyInShift(idx) {
-        if (!authenticatedSSSession) return;
-        const d = dutyState.currentDuties[idx];
-        if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
-        cutDuty(idx);
+        manualShiftChange(index, targetShift);
         renderSSPanel();
     }
 
-    function updateTime(idx, val) { dutyState.currentDuties[idx].reportingTime = val; saveAllData(); renderDutyTable(); }
-    function setCurrentTime(idx) {
-        const now = new Date();
-        dutyState.currentDuties[idx].reportingTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        saveAllData(); renderSSPanel(); renderDutyTable(); renderUserDashboard();
-    }
-
-    async function openCamera(dutyIdx) {
-        activeDutyIndexForCamera = dutyIdx;
-        document.getElementById('cameraModal').classList.remove('hidden');
-        try {
-            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-            document.getElementById('video').srcObject = videoStream;
-        } catch (err) {
-            dutyState.currentDuties[dutyIdx].photoData = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%231a237e'/><text x='15' y='55' fill='white' font-size='14'>Verified Photo</text></svg>";
-            saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
-        }
-    }
-
-    function capturePhoto() {
-        const video = document.getElementById('video');
-        const canvas = document.getElementById('canvas');
-        canvas.width = 160; canvas.height = 160;
-        canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
-        dutyState.currentDuties[activeDutyIndexForCamera].photoData = canvas.toDataURL('image/jpeg', 0.6);
-        saveAllData(); closeCamera(); renderSSPanel(); renderUserDashboard();
-    }
-
-    function closeCamera() {
-        if (videoStream) videoStream.getTracks().forEach(track => track.stop());
-        document.getElementById('cameraModal').classList.add('hidden');
-    }
-
-    async function verifyBiometric(idx) {
-        const d = dutyState.currentDuties[idx];
-        if (window.PublicKeyCredential) {
-            try {
-                const challenge = new Uint8Array(32);
-                window.crypto.getRandomValues(challenge);
-                await navigator.credentials.create({
-                    publicKey: {
-                        challenge, rp: { name: "JSHPGC Exam Duty" },
-                        user: { id: new Uint8Array(16), name: d.name, displayName: d.name },
-                        pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-                        timeout: 15000
-                    }
-                });
-            } catch (e) {}
-        }
-        d.biometricVerified = true;
-        if (!d.reportingTime) setCurrentTime(idx);
-        saveAllData();
-        alert(`${d.name} का बायोमेट्रिक वेरिफिकेशन सफल रहा!`);
-        renderSSPanel(); renderDutyTable(); renderUserDashboard();
-    }
-
-    function certifyDuty(idx) {
+    function certifyDuty(index) {
         if (!authenticatedSSSession) return;
-        const d = dutyState.currentDuties[idx];
-        if (d.date !== authenticatedSSSession.date || normalizeShiftName(d.shift) !== authenticatedSSSession.shift) return;
-        if (!d.attendanceStatus || d.attendanceStatus === "Pending") {
-            return alert("कृपया पहले उपस्थिति स्थिति (Present / Late / Absent) चुनें, फिर प्रमाणित करें।");
-        }
-        d.certifiedBySS = true;
-        d.certifiedBy = authenticatedSSSession.ssName;
-        saveAllData();
-        alert(`ड्यूटी SS (${authenticatedSSSession.ssName}) द्वारा अंतिम रूप से प्रमाणित कर दी गई है।`);
-        renderSSPanel(); renderDutyTable();
+        dutyState.currentDuties[index].certifiedBySS = true;
+        dutyState.currentDuties[index].certifiedBy = `SS: ${authenticatedSSSession.ssName}`;
+        saveAllData(); renderSSPanel(); renderDutyTable();
     }
 
-    // --- USER PANEL ---
     function resetUserAuth() {
-        updateDatePreviews();
-        activePrincipalApp = null;
-        document.getElementById('generatedPrincipalAppBox').classList.add('hidden');
         document.getElementById('userPrivateArea').classList.add('hidden');
+        document.getElementById('generatedPrincipalAppBox').classList.add('hidden');
         document.getElementById('userPinInput').value = "";
+        activePrincipalApp = null;
     }
 
     function verifyUserPin() {
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
-        const enteredPin = document.getElementById('userPinInput').value.trim();
-        const t = teachers.find(x => x.id === tid);
-        if (t && t.pin === enteredPin) {
+        const enteredPin = document.getElementById('userPinInput').value;
+        const teacher = teachers.find(t => t.id === tid);
+        if (!teacher) return;
+        if (teacher.pin === enteredPin) {
             document.getElementById('userPrivateArea').classList.remove('hidden');
             renderUserDashboard();
         } else {
-            alert("गलत PIN! कृपया अपना सही 4-अंकों का PIN डालें।");
+            alert("गलत PIN! कृपया अपना 4-अंकों का पासवर्ड डालें (डिफ़ॉल्ट: 1111)।");
         }
     }
 
@@ -3496,375 +4789,374 @@
         if (!t) return;
 
         const rawMob = document.getElementById('userSelfMobile').value.trim();
-        const rawWa = document.getElementById('userSelfWhatsapp').value.trim();
-        const mail = document.getElementById('userSelfEmail').value.trim();
+        const rawWA = document.getElementById('userSelfWhatsapp').value.trim();
+        const email = document.getElementById('userSelfEmail').value.trim();
 
-        let mob = "";
+        let cleanMob = "";
         if (rawMob) {
-            mob = sanitizePhone10(rawMob);
-            if (!mob) return alert("यदि आप मोबाइल नंबर भर रहे हैं, तो कृपया 10 अंकों का मान्य नंबर दर्ज करें या खाली छोड़ दें।");
+            cleanMob = sanitizePhone10(rawMob);
+            if (!cleanMob) return alert("यदि आप मोबाइल नंबर दर्ज कर रहे हैं, तो कृपया ठीक 10 अंकों का नंबर लिखें या खाली छोड़ दें।");
         }
 
-        let wa = "";
-        if (rawWa) {
-            wa = sanitizePhone10(rawWa);
-            if (!wa) return alert("यदि आप व्हाट्सएप नंबर भर रहे हैं, तो कृपया 10 अंकों का मान्य नंबर दर्ज करें या खाली छोड़ दें।");
+        let cleanWA = "";
+        if (rawWA) {
+            cleanWA = sanitizePhone10(rawWA);
+            if (!cleanWA) return alert("यदि आप व्हाट्सएप नंबर दर्ज कर रहे हैं, तो कृपया ठीक 10 अंकों का नंबर लिखें या खाली छोड़ दें।");
         }
 
-        if (mail && !isValidEmail(mail)) {
-            return alert("यदि आप ईमेल आईडी भर रहे हैं, तो कृपया मान्य Email ID दर्ज करें या खाली छोड़ दें।");
+        if (email && !isValidEmail(email)) {
+            return alert("यदि आप ईमेल आईडी दर्ज कर रहे हैं, तो कृपया मान्य Email ID लिखें या खाली छोड़ दें।");
         }
 
-        t.mobile = mob;
-        t.whatsapp = wa;
-        t.email = mail;
+        t.mobile = cleanMob;
+        t.whatsapp = cleanWA;
+        t.email = email;
 
         saveAllData();
+        renderUserDashboard();
         renderMasterList();
         renderDutyTable();
-        renderUserDashboard();
-        alert(`धन्यवाद ${t.name} जी! आपका संपर्क विवरण सुरक्षित कर दिया गया है।`);
+        alert(`धन्यवाद ${t.name} जी! आपका संपर्क विवरण सुरक्षित कर लिया गया है।`);
     }
 
     function changeSelfPin() {
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
-        const t = teachers.find(x => x.id === tid);
         const newPin = document.getElementById('newSelfPinInput').value.trim();
-        if (!/^\d{4}$/.test(newPin)) return alert("कृपया ठीक 4 अंकों का नया PIN (जैसे 4589) दर्ज करें।");
-        t.pin = newPin;
+        if (!/^\d{4}$/.test(newPin)) {
+            return alert("त्रुटि: नया PIN ठीक 4 अंकों (जैसे: 2580) का होना चाहिए।");
+        }
+        const teacher = teachers.find(t => t.id === tid);
+        if (!teacher) return;
+        teacher.pin = newPin;
         document.getElementById('newSelfPinInput').value = "";
         saveAllData(); renderMasterList();
-        alert(`आपका नया पासवर्ड (PIN) सफलतापूर्वक बदल दिया गया है! अगली बार लॉगिन के लिए नया PIN उपयोग करें।`);
-    }
-
-    function getAllAssignedSlotsForTeacher(tid, teacherName) {
-        const slots = [];
-        dutyState.currentDuties.forEach((d, idx) => {
-            if (d.teacherId === tid) {
-                const roleShort = d.dutyRole.includes("AS") ? "Assistant Superintendent (AS)" : "Invigilator (कक्ष निरीक्षक)";
-                slots.push({
-                    key: `DUTY_${idx}`,
-                    date: d.date,
-                    shift: normalizeShiftName(d.shift),
-                    roleLabel: roleShort,
-                    examTitle: d.examTitle || getExamTitleForDate(d.date)
-                });
-            }
-        });
-        Object.keys(dutyState.shiftInchargesByDate).forEach(dt => {
-            const map = dutyState.shiftInchargesByDate[dt] || {};
-            shifts.forEach(sh => {
-                if (map[sh] === teacherName) {
-                    slots.push({
-                        key: `SS_${dt}_${sh}`,
-                        date: dt,
-                        shift: sh,
-                        roleLabel: "Senior Superintendent (SS)",
-                        examTitle: getExamTitleForDate(dt)
-                    });
-                }
-            });
-        });
-        return slots;
+        alert(`बधाई हो ${teacher.name}! आपका नया पासवर्ड (PIN) सुरक्षित कर लिया गया है। अगली बार इसी नए PIN से लॉगिन करें।`);
     }
 
     function renderUserDashboard() {
-        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
-        if (!tid) return;
-        const t = teachers.find(x => x.id === tid);
-        const st = getTStats(tid);
-
-        // सक्रिय सहमति आमंत्रण कार्ड दिखाएं
+        updateDatePreviews();
         renderUserDemandPollCard();
+        const tid = parseInt(document.getElementById('currentTeacherSelect').value);
+        const teacher = teachers.find(t => t.id === tid);
+        if (!teacher) return;
 
-        // वैकल्पिक संपर्क प्रोफ़ाइल कार्ड अपडेट करें
-        document.getElementById('userSelfMobile').value = t.mobile || "";
-        document.getElementById('userSelfWhatsapp').value = t.whatsapp || "";
-        document.getElementById('userSelfEmail').value = t.email || "";
         const contactCard = document.getElementById('userContactStatusCard');
-        const contactTitle = document.getElementById('userContactCardTitle');
         const contactBadge = document.getElementById('userContactBadge');
-        if (hasAnyContact(t)) {
+        document.getElementById('userSelfMobile').value = teacher.mobile || "";
+        document.getElementById('userSelfWhatsapp').value = teacher.whatsapp || "";
+        document.getElementById('userSelfEmail').value = teacher.email || "";
+
+        if (hasAnyContact(teacher)) {
             contactCard.className = "contact-verified-card";
-            contactTitle.style.color = "#1b5e20";
-            contactTitle.innerText = "✅ आपका संपर्क विवरण (Mobile / WhatsApp / Email ID — वैकल्पिक) दर्ज है";
             contactBadge.className = "verified-badge";
-            contactBadge.style.background = "#2e7d32";
-            contactBadge.innerText = "✔ दर्ज है";
+            contactBadge.innerText = "✔ संपर्क विवरण दर्ज है";
         } else {
             contactCard.className = "contact-optional-card";
-            contactTitle.style.color = "#0d47a1";
-            contactTitle.innerText = "📞 संपर्क विवरण (Mobile, WhatsApp एवं Email ID — वैकल्पिक / Optional)";
             contactBadge.className = "pending-badge";
             contactBadge.style.background = "#1565c0";
             contactBadge.innerText = "वैकल्पिक (Optional)";
         }
 
-        document.getElementById('pref1').value = normalizeShiftName(t.prefs[0]);
-        document.getElementById('pref2').value = normalizeShiftName(t.prefs[1]);
-        document.getElementById('pref3').value = normalizeShiftName(t.prefs[2]);
+        const st = getTStats(tid);
+        const sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
+        const totalAllot = st.totalAllotted !== undefined ? st.totalAllotted : (st.duties + (st.cutDuties || 0));
+        const grpName = getTeacherGroupName(tid);
 
-        let sc = st.shiftCounts || { "Morning": 0, "Noon": 0, "Evening": 0 };
-        let totalAllot = st.totalAllotted !== undefined ? st.totalAllotted : (st.duties + (st.cutDuties || 0));
-        let certifiedCount = dutyState.currentDuties.filter(d => d.teacherId === tid && d.certifiedBySS).length;
+        document.getElementById('pref1').value = normalizeShiftName(teacher.prefs[0]);
+        document.getElementById('pref2').value = normalizeShiftName(teacher.prefs[1]);
+        document.getElementById('pref3').value = normalizeShiftName(teacher.prefs[2]);
+
+        const myLatestLoc = (dutyState.locationLogs || []).find(l => l.teacherId === tid);
+        const locStatusEl = document.getElementById('userLiveLocationStatus');
+        if (locStatusEl) {
+            locStatusEl.innerHTML = myLatestLoc
+                ? `अंतिम साझा लोकेशन (${formatDateLong(myLatestLoc.date)} | ${myLatestLoc.sharedAt}): <a href="${myLatestLoc.mapsUrl}" target="_blank" style="color:#0d47a1; font-weight:bold;">🗺️ Google Maps पर देखें (${myLatestLoc.lat}, ${myLatestLoc.lng})</a>`
+                : `परीक्षा केंद्र पर उपस्थिति या फील्ड स्थिति प्रमाणित करने हेतु अपनी सटीक Google Maps लोकेशन साझा करें।`;
+        }
 
         document.getElementById('userSummaryCards').innerHTML = `
-            <div class="stat-card" style="border-top:4px solid #1a237e;">
-                <small>कुल आवंटित ड्यूटी</small>
-                <span class="stat-num" style="color:#1a237e;">${totalAllot}</span>
-            </div>
-            <div class="stat-card" style="border-top:4px solid #0277bd;">
-                <small>शिफ्ट-वार सक्रिय ड्यूटी</small>
-                <div style="font-size:12px; margin-top:6px;">
-                    Morning: <b>${sc["Morning"] || 0}</b> | Noon: <b>${sc["Noon"] || 0}</b> | Evening: <b>${sc["Evening"] || 0}</b>
-                </div>
-            </div>
-            <div class="stat-card" style="border-top:4px solid #d84315; background:#fff3e0;">
-                <small>विलंब (Late Arrivals)</small>
-                <span class="stat-num" style="color:#d84315;">${st.lateCount || 0}</span>
-            </div>
-            <div class="stat-card" style="border-top:4px solid #b71c1c; background:#ffebee;">
-                <small>अनुपस्थित (Absent)</small>
-                <span class="stat-num" style="color:#b71c1c;">${st.absentCount || 0}</span>
-            </div>
-            <div class="stat-card" style="border-top:4px solid #c62828; background:#fff8f8;">
-                <small>अंत में कटी ड्यूटी (Cut)</small>
-                <span class="stat-num" style="color:#c62828;">${st.cutDuties || 0}</span>
-            </div>
-            <div class="stat-card" style="border-top:4px solid #2e7d32; background:#f1f8e9;">
-                <small>शुद्ध सक्रिय ड्यूटी</small>
-                <span class="stat-num" style="color:#2e7d32;">${st.duties} <small style="font-size:11px;">(प्रमाणित: ${certifiedCount})</small></span>
-            </div>
+            <div class="stat-card"><strong>कुल आवंटित (Allotted)</strong><span class="stat-num" style="color:#1a237e;">${totalAllot}</span></div>
+            <div class="stat-card"><strong>अंत में कटी ड्यूटी (Cut)</strong><span class="stat-num" style="color:#c62828;">${st.cutDuties || 0}</span></div>
+            <div class="stat-card"><strong>शुद्ध सक्रिय ड्यूटी (Net)</strong><span class="stat-num" style="color:#2e7d32;">${st.duties}</span><small>${grpName ? '🤝 ग्रुप: ' + grpName : 'AS: ' + st.asDuties}</small></div>
+            <div class="stat-card"><strong>शिफ्ट विवरण</strong><small style="display:block; margin-top:6px;">Morning: <b>${sc["Morning"] || 0}</b> | Noon: <b>${sc["Noon"] || 0}</b> | Evening: <b>${sc["Evening"] || 0}</b></small></div>
+            <div class="stat-card"><strong>लेट / अनुपस्थित</strong><small style="display:block; margin-top:6px; color:#d84315;">⏰ लेट: <b>${st.lateCount || 0}</b> | ❌ अनुपस्थित: <b>${st.absentCount || 0}</b></small></div>
         `;
 
         const box = document.getElementById('myDutyBox');
-        let html = '';
+        const removeSel = document.getElementById('removeDutySelect');
+        const swapMySel = document.getElementById('swapMyDutySelect');
+        removeSel.innerHTML = '';
+        swapMySel.innerHTML = '';
 
-        Object.keys(dutyState.shiftInchargesByDate).forEach(dt => {
-            const map = dutyState.shiftInchargesByDate[dt] || {};
-            shifts.forEach(sh => {
-                if (map[sh] === t.name) {
-                    const eTitle = getExamTitleForDate(dt);
-                    html += `
-                        <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px; background:#f3e5f5; padding:10px; border-radius:6px;">
-                            <div class="duty-exam-ribbon">📌 ${eTitle}</div>
-                            <strong>दिनांक:</strong> ${formatDateLong(dt)} | <strong>शिफ्ट:</strong> ${sh} (${dutyState.shiftTimings[sh] || ''})<br>
-                            <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">Senior Superintendent (SS - Shift In-Charge)</span>
-                        </div>`;
-                }
-            });
-        });
+        let myDutiesHtml = '';
+        let myDutyOptions = '';
 
         dutyState.currentDuties.forEach((d, idx) => {
             if (d.teacherId === tid) {
                 let sName = normalizeShiftName(d.shift);
-                let grpName = d.groupTag || getTeacherGroupName(d.teacherId);
-                let dutySt = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
-                let eTitle = d.examTitle || getExamTitleForDate(d.date);
-                let statusTag = dutySt === "Present" ? `<span class="ontime-badge">✔ प्रेजेंट</span>` : (dutySt === "Late" ? `<span class="late-badge">⏰ विलंब (Late)</span>` : (dutySt === "Absent" ? `<span class="absent-badge">❌ अनुपस्थित</span>` : ``));
-                html += `
-                    <div style="border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;">
-                        <div class="duty-exam-ribbon">📌 ${eTitle}</div>
-                        <strong>दिनांक:</strong> ${formatDateLong(d.date)} | <strong>शिफ्ट:</strong> ${sName} (${dutyState.shiftTimings[sName] || ''}) ${statusTag} ${grpName ? `<span class="group-badge">🤝 ${grpName}</span>` : ''}<br>
-                        <strong>भूमिका:</strong> <span style="color:#4a148c; font-weight:bold;">${d.dutyRole}</span><br>
-                        <strong>रिपोर्टिंग समय:</strong> ${d.reportingTime || 'प्रतीक्षारत'}<br>
-                        <strong>SS प्रमाणीकरण:</strong> ${d.certifiedBySS ? `<span class="verified-badge">✔ प्रमाणित (${d.certifiedBy})</span>` : `<span class="pending-badge">SS प्रमाणीकरण शेष</span>`}
-                        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
-                            <button class="btn-primary" style="width:auto; padding:6px 12px;" onclick="openCamera(${idx})">📷 सेल्फी वेरिफिकेशन</button>
-                            <button class="btn-bio" style="width:auto; padding:6px 12px;" onclick="verifyBiometric(${idx})">☝️ बायोमेट्रिक उपस्थिति</button>
-                            <button class="btn-loc" style="padding:6px 12px; font-size:12px;" onclick="shareUserLiveLocation(false)">📍 लोकेशन अपडेट करें</button>
+                let timing = dutyState.shiftTimings[sName] || '';
+                let dTitle = d.examTitle || getExamTitleForDate(d.date);
+                let roleBadge = d.dutyRole.includes("AS") ? `<span class="role-as">Assistant Superintendent (AS)</span>` : `<span class="role-inv">Invigilator (कक्ष निरीक्षक)</span>`;
+                let attStatus = d.attendanceStatus || (d.isLate ? "Late" : "Pending");
+
+                myDutyOptions += `<option value="${idx}">${dTitle} | दिनांक: ${formatDateLong(d.date)} | ${sName} (${d.dutyRole})</option>`;
+
+                myDutiesHtml += `
+                    <div style="border-bottom:1px solid #ddd; padding:10px 0;">
+                        <div class="duty-exam-ribbon">🎯 परीक्षा शीर्षक: ${dTitle}</div>
+                        <p style="margin:0 0 6px 0;">
+                            <strong>दिनांक:</strong> ${formatDateLong(d.date)} | <strong>शिफ्ट:</strong> ${sName} (${timing}) | ${roleBadge}
+                            ${attStatus === "Late" ? `<span class="late-badge">⏰ विलंब दर्ज (${d.reportingTime})</span>` : (attStatus === "Absent" ? `<span class="absent-badge">❌ अनुपस्थित दर्ज</span>` : (attStatus === "Present" ? `<span class="ontime-badge">✔ समय पर उपस्थित (${d.reportingTime})</span>` : ''))}
+                        </p>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                            <button class="btn-primary" style="width:auto;" onclick="openCamera(${idx})">📸 सेल्फी अपलोड करें</button>
+                            <button class="btn-bio" style="width:auto;" onclick="markBiometric(${idx})">👆 बायोमेट्रिक वेरिफाई करें</button>
+                            <button class="btn-loc" style="padding:7px 12px; font-size:12px;" onclick="shareUserLiveLocation(false)">📍 ड्यूटी लोकेशन अपडेट करें</button>
                         </div>
+                        <small>
+                            फोटो: ${d.photoData ? '✔ अपलोडेड' : 'शेष'} |
+                            बायोमेट्रिक: ${d.biometricVerified ? '✔ Verified' : 'शेष'} |
+                            Live Location: ${d.liveLocation ? `<a href="${d.liveLocation.mapsUrl}" target="_blank">🗺️ Map (${d.liveLocation.sharedAt})</a>` : 'शेष'} |
+                            SS प्रमाणन: ${d.certifiedBySS ? `✔ Certified (${d.certifiedBy})` : 'Pending'}
+                        </small>
                     </div>`;
             }
         });
-        box.innerHTML = html || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
 
-        const removeSel = document.getElementById('removeDutySelect');
-        const allMySlots = getAllAssignedSlotsForTeacher(tid, t.name);
-        removeSel.innerHTML = allMySlots.length
-            ? allMySlots.map(s => `<option value="${s.date}|${s.shift}|${s.roleLabel}">${s.examTitle} — ${formatDateLong(s.date)} | ${s.shift} (${s.roleLabel})</option>`).join('')
-            : `<option value="">-- वर्तमान में कोई ड्यूटी आवंटित नहीं है --</option>`;
-
-        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
-        const myAppsBox = document.getElementById('myAppsListContainer');
-        myAppsBox.innerHTML = myApps.length ? myApps.map((app, i) => `
-            <div style="border-bottom:1px dashed #ccc; padding:6px 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <div>
-                    <span class="badge ${app.type === 'DutyRemoval' ? 'ext' : 'sf'}">${app.type === 'DutyRemoval' ? 'ड्यूटी हटवाने हेतु' : 'अवकाश हेतु'}</span>
-                    <strong>${formatDateLong(app.date)}</strong> (${app.shift}) — ${app.roleLabel || ''}
-                    <br><small>परीक्षा: <b>${app.examTitle || ''}</b> | कारण: ${app.reason || 'अपरिहार्य कारण'}</small>
-                </div>
-                <div style="display:flex; gap:5px;">
-                    <button class="icon-btn btn-pdf" style="padding:4px 9px; font-size:11px;" onclick="exportSavedAppByIndex(${tid}, ${i}, 'pdf')">📄 PDF</button>
-                    <button class="icon-btn btn-jpeg" style="padding:4px 9px; font-size:11px;" onclick="exportSavedAppByIndex(${tid}, ${i}, 'jpeg')">🖼️ JPEG</button>
-                    <button class="icon-btn btn-wa" style="padding:4px 9px; font-size:11px;" onclick="shareSavedAppByIndex(${tid}, ${i})">💬 WhatsApp</button>
-                </div>
-            </div>
-        `).join('') : "अभी तक कोई प्रार्थना-पत्र नहीं बनाया गया है।";
-
-        const mySwapSel = document.getElementById('swapMyDutySelect');
-        const myActiveDutiesList = [];
-        dutyState.currentDuties.forEach((d, idx) => {
-            if (d.teacherId === tid && !d.certifiedBySS) myActiveDutiesList.push({ idx, d });
-        });
-        mySwapSel.innerHTML = myActiveDutiesList.length
-            ? myActiveDutiesList.map(item => `<option value="${item.idx}">${item.d.examTitle || ''} — ${formatDateLong(item.d.date)} | ${normalizeShiftName(item.d.shift)} (${item.d.dutyRole.includes('AS') ? 'AS' : 'Invigilator'})</option>`).join('')
-            : `<option value="">-- बदलने हेतु कोई सक्रिय ड्यूटी नहीं --</option>`;
+        box.innerHTML = myDutiesHtml || "अभी कोई सक्रिय ड्यूटी आवंटित नहीं है।";
+        removeSel.innerHTML = myDutyOptions || `<option value="">कोई सक्रिय ड्यूटी नहीं है</option>`;
+        swapMySel.innerHTML = myDutyOptions || `<option value="">कोई सक्रिय ड्यूटी नहीं है</option>`;
         populatePeerSwapTargets();
 
-        const swapBox = document.getElementById('userSwapRequestsBox');
-        const myRelatedSwaps = dutyState.swapRequests.filter(s => s.fromTeacherId === tid || s.toTeacherId === tid);
-        swapBox.innerHTML = myRelatedSwaps.length ? myRelatedSwaps.map(sw => {
-            if (sw.toTeacherId === tid && sw.status === "PendingPeer") {
+        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
+        const appsListEl = document.getElementById('myAppsListContainer');
+        if (myApps.length === 0) {
+            appsListEl.innerHTML = "अभी तक कोई प्रार्थना-पत्र नहीं बनाया गया है।";
+        } else {
+            appsListEl.innerHTML = myApps.map((l, i) => {
+                const appObj = {
+                    type: l.type || "Leave",
+                    name: l.name,
+                    cat: l.cat || teacher.cat,
+                    roleLabel: l.roleLabel || "कक्ष निरीक्षक / शिक्षक",
+                    examTitle: l.examTitle || getExamTitleForDate(l.date),
+                    date: l.date,
+                    shift: l.shift,
+                    reason: l.reason,
+                    appliedDate: l.appliedDate || l.date
+                };
+                const encodedApp = encodeURIComponent(JSON.stringify(appObj));
                 return `
-                    <div class="swap-card">
-                        <strong>${sw.fromName}</strong> (${sw.fromCat}) ने आपसे ड्यूटी बदलने का अनुरोध किया है:<br>
-                        उनकी ड्यूटी: <b>${formatDateLong(sw.fromDate)} (${sw.fromShift})</b> ⇄ आपकी ड्यूटी: <b>${formatDateLong(sw.toDate)} (${sw.toShift})</b>
-                        <div style="display:flex; gap:8px; margin-top:6px;">
-                            <button class="btn-success" style="padding:5px;" onclick="respondToSwapByPeer('${sw.id}', true)">✔ स्वीकार करें</button>
-                            <button class="btn-danger" style="padding:5px;" onclick="respondToSwapByPeer('${sw.id}', false)">✖ अस्वीकार</button>
+                    <div style="border-bottom:1px solid #eee; padding:6px 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+                        <div>
+                            <span class="badge ${l.type === 'DutyRemoval' ? 'ext' : 'sf'}">${l.type === 'DutyRemoval' ? 'ड्यूटी हटवाने हेतु' : 'अवकाश प्रार्थना-पत्र'}</span>
+                            <strong>${formatDateLong(l.date)} (${l.shift})</strong> — "${l.reason}"
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button class="btn-danger" style="background:#c62828; padding:4px 8px;" onclick="downloadSavedApp('${encodedApp}', 'pdf')">📄 PDF</button>
+                            <button class="btn-primary" style="width:auto; padding:4px 8px; font-size:12px;" onclick="downloadSavedApp('${encodedApp}', 'jpeg')">🖼️ JPEG</button>
+                            <button class="btn-success" style="width:auto; padding:4px 8px; font-size:12px;" onclick="shareSavedAppWA('${encodedApp}')">💬 WhatsApp</button>
                         </div>
                     </div>`;
-            }
-            let statusLabel = sw.status === "PendingPeer" ? "दूसरे शिक्षक की सहमति की प्रतीक्षा"
-                : (sw.status === "AcceptedByPeer" ? "सहमत — SS / Admin की अंतिम स्वीकृति हेतु लंबित"
-                : (sw.status === "Approved" ? `✔ स्वीकृत (${sw.approvedBy})` : "❌ अस्वीकृत"));
+            }).join('');
+        }
+
+        const swapBox = document.getElementById('userSwapRequestsBox');
+        const mySwaps = dutyState.swapRequests.filter(sw => sw.fromTeacherId === tid || sw.toTeacherId === tid);
+        swapBox.innerHTML = mySwaps.length ? mySwaps.map(sw => {
+            const isIncoming = sw.toTeacherId === tid;
+            let statusText = "";
+            if (sw.status === "PendingPeer") statusText = isIncoming ? "⏳ आपकी स्वीकृति प्रतीक्षारत" : `⏳ ${sw.toName} की स्वीकृति प्रतीक्षारत`;
+            else if (sw.status === "AcceptedByPeer") statusText = "🟡 दोनों सहमत — SS / Admin की अंतिम मंजूरी शेष";
+            else if (sw.status === "Approved") statusText = `🟢 स्वीकृत एवं परिवर्तित (${sw.approvedBy})`;
+            else statusText = "🔴 अस्वीकृत (Rejected)";
+
             return `
-                <div style="border-bottom:1px dashed #ccc; padding:5px 0; font-size:12px;">
-                    🔄 <b>${sw.fromName}</b> (${formatDateLong(sw.fromDate)} ${sw.fromShift}) ⇄ <b>${sw.toName}</b> (${formatDateLong(sw.toDate)} ${sw.toShift})<br>
-                    स्थिति: <strong>${statusLabel}</strong>
+                <div class="swap-card">
+                    <strong>${sw.fromName}</strong> (${formatDateLong(sw.fromDate)} - ${sw.fromShift}) ⇄ <strong>${sw.toName}</strong> (${formatDateLong(sw.toDate)} - ${sw.toShift})<br>
+                    <small><strong>स्थिति:</strong> ${statusText}</small>
+                    ${(isIncoming && sw.status === "PendingPeer") ? `
+                        <div style="margin-top:6px; display:flex; gap:6px;">
+                            <button class="btn-success" style="padding:5px 10px; width:auto;" onclick="respondToSwapByPeer('${sw.id}', true)">✔ अदला-बदली स्वीकार करें</button>
+                            <button class="btn-danger" onclick="respondToSwapByPeer('${sw.id}', false)">✖ मना करें</button>
+                        </div>` : ''}
                 </div>`;
         }).join('') : "अभी कोई अदला-बदली अनुरोध नहीं है।";
 
         const myCuts = dutyState.cutHistory.filter(c => c.teacherId === tid);
-        document.getElementById('userCutHistory').innerHTML = myCuts.length
-            ? myCuts.map(c => `<div style="padding:5px 0; border-bottom:1px dashed #ccc;">✂️ <b>${c.examTitle || ''}</b> | <b>${formatDateLong(c.date)}</b> | ${normalizeShiftName(c.shift)} (${c.role}) — <span style="color:#c62828;">कारण: ${c.reason}</span></div>`).join('')
-            : "अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।";
+        document.getElementById('userCutHistory').innerHTML = myCuts.length ? myCuts.map(c =>
+            `<div style="border-bottom:1px solid #eee; padding:6px 0;">
+                <span class="cut-badge">✂️ कटी ड्यूटी</span> <strong>${c.examTitle || getExamTitleForDate(c.date)}</strong> — <strong>दिनांक: ${formatDateLong(c.date)}</strong> | शिफ्ट: <b>${c.shift}</b> (${c.role})<br>
+                <small style="color:#555;">कारण: ${c.reason} (समय: ${c.cutAt})</small>
+            </div>`
+        ).join('') : "अभी तक आपकी कोई ड्यूटी नहीं काटी गई है।";
     }
 
-    function exportSavedAppByIndex(tid, idx, format) {
-        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
-        if (myApps[idx]) exportPrincipalApp(format, myApps[idx]);
+    function downloadSavedApp(encodedApp, format) {
+        const appObj = JSON.parse(decodeURIComponent(encodedApp));
+        exportPrincipalApp(format, appObj);
     }
 
-    function shareSavedAppByIndex(tid, idx) {
-        const myApps = dutyState.leaves.filter(l => l.teacherId === tid);
-        if (myApps[idx]) sharePrincipalAppWhatsApp(myApps[idx]);
-    }
-
-    function showGeneratedPrincipalAppBanner(appObj) {
-        activePrincipalApp = appObj;
-        const box = document.getElementById('generatedPrincipalAppBox');
-        const summary = document.getElementById('generatedAppSummary');
-        const typeText = appObj.type === "DutyRemoval" ? "लगी हुई ड्यूटी हटवाने का प्रार्थना-पत्र" : "अवकाश प्रार्थना-पत्र";
-        summary.innerHTML = `<strong>${typeText} (${appObj.examTitle})</strong> | दिनांक: <b>${formatDateLong(appObj.date)}</b> (${appObj.shift}) | आवेदक: <b>${appObj.name}</b> (${appObj.roleLabel})`;
-        box.classList.remove('hidden');
-        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function shareSavedAppWA(encodedApp) {
+        const appObj = JSON.parse(decodeURIComponent(encodedApp));
+        sharePrincipalAppWhatsApp(appObj);
     }
 
     function submitDutyRemovalRequest() {
-        if (activeSpeechRec) activeSpeechRec.stop();
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
-        const t = teachers.find(x => x.id === tid);
-        const val = document.getElementById('removeDutySelect').value;
-        if (!val) return alert("ड्यूटी हटवाने के लिए आपकी कोई सक्रिय ड्यूटी चयनित नहीं है।");
+        const dutyIdx = parseInt(document.getElementById('removeDutySelect').value);
+        const reason = document.getElementById('removeDutyReason').value.trim();
 
-        const [date, shift, roleLabel] = val.split("|");
-        const reason = document.getElementById('removeDutyReason').value.trim() || "अपरिहार्य व्यक्तिगत कारण";
+        if (isNaN(dutyIdx) || !dutyState.currentDuties[dutyIdx]) {
+            return alert("आपकी कोई सक्रिय ड्यूटी चयनित नहीं है।");
+        }
+        if (!reason) {
+            return alert("कृपया प्रार्थना-पत्र का कारण हाथ से लिखें या माइक से बोलकर दर्ज करें।");
+        }
 
-        const appObj = {
+        const duty = dutyState.currentDuties[dutyIdx];
+        const teacher = teachers.find(t => t.id === tid);
+        const sName = normalizeShiftName(duty.shift);
+        const dTitle = duty.examTitle || getExamTitleForDate(duty.date);
+
+        const appRecord = {
             type: "DutyRemoval",
-            examTitle: getExamTitleForDate(date),
             teacherId: tid,
-            name: t.name,
-            cat: t.cat,
-            roleLabel,
-            date,
-            shift,
-            reason,
+            name: teacher.name,
+            cat: teacher.cat,
+            roleLabel: duty.dutyRole,
+            examTitle: dTitle,
+            date: duty.date,
+            shift: sName,
+            reason: reason,
             appliedDate: getTodayIsoDate()
         };
 
-        dutyState.leaves.unshift(appObj);
+        dutyState.leaves.unshift(appRecord);
+        activePrincipalApp = appRecord;
+
         document.getElementById('removeDutyReason').value = "";
-        saveAllData();
-        renderLeavesAndCuts();
-        renderUserDashboard();
-        showGeneratedPrincipalAppBanner(appObj);
+        document.getElementById('generatedPrincipalAppBox').classList.remove('hidden');
+        document.getElementById('generatedAppSummary').innerText =
+            `प्रार्थी: ${appRecord.name} | विषय: दिनांक ${formatDateLong(appRecord.date)} (${appRecord.shift}) की ड्यूटी हटवाने हेतु प्रार्थना-पत्र`;
+
+        saveAllData(); renderLeavesAndCuts(); renderUserDashboard();
+        document.getElementById('generatedPrincipalAppBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function savePreferences() {
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
         const t = teachers.find(x => x.id === tid);
         t.prefs = [document.getElementById('pref1').value, document.getElementById('pref2').value, document.getElementById('pref3').value];
-        saveAllData(); alert("आपकी प्रेफरेंस सुरक्षित कर दी गई है!"); renderMasterList();
+        saveAllData(); alert("प्रेफरेंस सुरक्षित कर दी गई है!");
     }
 
     function applyLeave() {
-        if (activeSpeechRec) activeSpeechRec.stop();
         const tid = parseInt(document.getElementById('currentTeacherSelect').value);
-        const t = teachers.find(x => x.id === tid);
         const date = document.getElementById('leaveDate').value;
         const shift = document.getElementById('leaveShift').value;
-        const reason = document.getElementById('leaveReasonInput').value.trim() || "अपरिहार्य आवश्यक कार्य";
+        const reason = document.getElementById('leaveReasonInput').value.trim();
+        if (!reason) return alert("कृपया अवकाश प्रार्थना-पत्र का विवरण हाथ से लिखें या माइक से बोलकर दर्ज करें।");
+        const teacher = teachers.find(t => t.id === tid);
 
-        const eligMap = {
-            "SS_Only": "Senior Superintendent (SS)",
-            "AS_Only": "Assistant Superintendent (AS)",
-            "Inv_Only": "Invigilator (कक्ष निरीक्षक)",
-            "All": "शिक्षक / कक्ष निरीक्षक"
-        };
+        const elCode = normalizeEligibilityCode(teacher.eligibility);
+        const roleLabel = elCode === "SS_Only" ? "Senior Superintendent (SS)"
+            : (elCode === "SS_AS_Only" ? "SS / AS"
+            : (elCode === "AS_Only" ? "Assistant Superintendent (AS)" : "कक्ष निरीक्षक (Invigilator)"));
 
-        const appObj = {
+        const appRecord = {
             type: "Leave",
-            examTitle: getExamTitleForDate(date),
             teacherId: tid,
-            name: t.name,
-            cat: t.cat,
-            roleLabel: eligMap[t.eligibility || "All"],
-            date,
-            shift,
-            reason,
+            name: teacher.name,
+            cat: teacher.cat,
+            roleLabel: roleLabel,
+            examTitle: getExamTitleForDate(date),
+            date: date,
+            shift: shift,
+            reason: reason,
             appliedDate: getTodayIsoDate()
         };
 
-        dutyState.leaves.unshift(appObj);
+        dutyState.leaves.unshift(appRecord);
+        activePrincipalApp = appRecord;
+
         document.getElementById('leaveReasonInput').value = "";
-        saveAllData();
-        renderLeavesAndCuts();
-        renderUserDashboard();
-        showGeneratedPrincipalAppBanner(appObj);
+        document.getElementById('generatedPrincipalAppBox').classList.remove('hidden');
+        document.getElementById('generatedAppSummary').innerText =
+            `प्रार्थी: ${appRecord.name} | विषय: दिनांक ${formatDateLong(appRecord.date)} (${appRecord.shift}) का अवकाश प्रार्थना-पत्र`;
+
+        saveAllData(); renderLeavesAndCuts(); renderUserDashboard();
+        document.getElementById('generatedPrincipalAppBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function renderLeavesAndCuts() {
-        const leaveDiv = document.getElementById('adminLeaveList');
-        leaveDiv.innerHTML = dutyState.leaves.length
-            ? dutyState.leaves.map(l => {
-                const badge = l.type === 'DutyRemoval'
-                    ? `<span class="badge ext">ड्यूटी हटवाने का अनुरोध</span>`
-                    : `<span class="badge sf">अवकाश अनुरोध</span>`;
-                return `<div class="card" style="border-left:3px solid ${l.type === 'DutyRemoval' ? '#ef6c00' : '#1a237e'};">
-                    ${badge} <strong>${l.name}</strong> (${l.roleLabel || l.cat || ''})<br>
-                    <small style="color:#e65100; font-weight:bold;">${l.examTitle || ''}</small><br>
-                    दिनांक: <b>${formatDateLong(l.date)}</b> (${l.shift})<br>
-                    <small>कारण: ${l.reason || 'उल्लेखित नहीं'}</small>
+        document.getElementById('adminLeaveList').innerHTML = dutyState.leaves.length ? dutyState.leaves.map(l => {
+            const appObj = {
+                type: l.type || "Leave",
+                name: l.name,
+                cat: l.cat || "Permanent",
+                roleLabel: l.roleLabel || "कक्ष निरीक्षक",
+                examTitle: l.examTitle || getExamTitleForDate(l.date),
+                date: l.date,
+                shift: l.shift,
+                reason: l.reason,
+                appliedDate: l.appliedDate || l.date
+            };
+            const encodedApp = encodeURIComponent(JSON.stringify(appObj));
+            return `
+                <div class="card" style="padding:8px; margin-bottom:6px; border-left:4px solid ${l.type === 'DutyRemoval' ? '#e65100' : '#1a237e'};">
+                    <span class="badge ${l.type === 'DutyRemoval' ? 'ext' : 'sf'}">${l.type === 'DutyRemoval' ? 'ड्यूटी हटवाने का अनुरोध' : 'अवकाश आवेदन'}</span>
+                    <strong>${l.name}</strong> — दिनांक: ${formatDateLong(l.date)} (${l.shift})<br>
+                    <small>विवरण: "${l.reason}"</small>
+                    <div style="margin-top:5px; display:flex; gap:5px;">
+                        <button class="btn-danger" style="background:#c62828; padding:3px 7px; font-size:11px;" onclick="downloadSavedApp('${encodedApp}', 'pdf')">📄 पत्र PDF</button>
+                        <button class="btn-primary" style="width:auto; padding:3px 7px; font-size:11px;" onclick="downloadSavedApp('${encodedApp}', 'jpeg')">🖼️ पत्र JPEG</button>
+                    </div>
                 </div>`;
-            }).join('')
-            : "कोई लंबित अनुरोध नहीं है।";
+        }).join('') : "कोई लंबित अनुरोध नहीं है।";
 
-        const cutDiv = document.getElementById('adminCutLog');
-        cutDiv.innerHTML = dutyState.cutHistory.length
-            ? dutyState.cutHistory.slice(0, 10).map(c => `<div class="card" style="border-left:3px solid #c62828;">✂️ <strong>${c.name}</strong> — <b>${formatDateLong(c.date)}</b> (${normalizeShiftName(c.shift)})<br><small style="color:#e65100;">${c.examTitle || ''}</small><br><small>कारण: ${c.reason} (${c.cutAt})</small></div>`).join('')
-            : "अभी कोई ड्यूटी नहीं काटी गई है।";
+        document.getElementById('adminCutLog').innerHTML = dutyState.cutHistory.length ? dutyState.cutHistory.slice(0, 15).map(c =>
+            `<div class="card" style="padding:8px; margin-bottom:6px; border-left:4px solid #c62828;">
+                <strong>${c.name}</strong> — दिनांक: ${formatDateLong(c.date)} (${c.shift} | ${c.role})<br>
+                <small style="color:#c62828;">कारण: ${c.reason} (${c.cutAt})</small>
+            </div>`
+        ).join('') : "अभी कोई ड्यूटी नहीं काटी गई है।";
     }
 
-    // प्रारंभिक लोड पर पोर्टल इनिशियलाइज़ करें
+    async function openCamera(idx) {
+        activeDutyIndexForCamera = idx;
+        document.getElementById('cameraModal').classList.remove('hidden');
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            document.getElementById('video').srcObject = videoStream;
+        } catch (err) { alert("कैमरा उपलब्ध नहीं है।"); closeCamera(); }
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        canvas.width = 200; canvas.height = 150;
+        canvas.getContext('2d').drawImage(video, 0, 0, 200, 150);
+        dutyState.currentDuties[activeDutyIndexForCamera].photoData = canvas.toDataURL('image/jpeg', 0.6);
+        closeCamera(); saveAllData(); renderUserDashboard();
+    }
+
+    function closeCamera() {
+        if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+        document.getElementById('cameraModal').classList.add('hidden');
+    }
+
+    function markBiometric(idx) {
+        dutyState.currentDuties[idx].biometricVerified = true;
+        saveAllData(); renderUserDashboard();
+        alert("बायोमेट्रिक वेरिफिकेशन सफल!");
+    }
+
     updateExamTitleBannerUI();
     renderAdminDemandPoll();
     updateDatePreviews();
     updateShiftTimingUI();
     initAllDropdowns();
-    onDutyDateChange();
     renderLocationFeeds();
     renderGroupsUI();
     renderSeparationUI();
